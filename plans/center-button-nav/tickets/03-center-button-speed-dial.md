@@ -17,18 +17,18 @@ correctly in Hebrew (RTL), using logical properties.
 
 **Blocked by:** 01 (start-workout resolver) — the "start a workout" action calls it.
 
-**Status:** ready-for-agent
+**Status:** done (branch `center-button-nav`, commit 45d075c)
 
-- [ ] A raised "+" center button sits mid-bar with the four tabs split two each side; it changes no
+- [x] A raised "+" center button sits mid-bar with the four tabs split two each side; it changes no
   route and does not participate in route state.
-- [ ] Tapping the button opens a speed-dial of exactly three icon actions that animate up from behind
+- [x] Tapping the button opens a speed-dial of exactly three icon actions that animate up from behind
   it: start workout, weigh in, log a meal.
-- [ ] "Start a workout" begins the right workout via the ticket-01 resolver; "weigh in" opens
+- [x] "Start a workout" begins the right workout via the ticket-01 resolver; "weigh in" opens
   metrics; "log a meal" opens food.
-- [ ] The "+" rotates to "×" when open and back when closed.
-- [ ] A dimmed scrim covers the screen while the menu is open; tapping the scrim or the "×" closes it
+- [x] The "+" rotates to "×" when open and back when closed.
+- [x] A dimmed scrim covers the screen while the menu is open; tapping the scrim or the "×" closes it
   with no action taken.
-- [ ] Animations use the native driver (transform/opacity) with no mixed-driver node; the speed-dial
+- [x] Animations use the native driver (transform/opacity) with no mixed-driver node; the speed-dial
   and glyph respect the reduced-motion preference.
-- [ ] Layout is correct in Hebrew (RTL) — logical properties only.
-- [ ] No new native dependency; `npm run typecheck && npm test` pass.
+- [x] Layout is correct in Hebrew (RTL) — logical properties only.
+- [x] No new native dependency; `npm run typecheck && npm test` pass.

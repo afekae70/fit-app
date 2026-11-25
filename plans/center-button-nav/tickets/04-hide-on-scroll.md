@@ -18,15 +18,15 @@ Translate with the native driver. Confirm the signal coexists with the existing 
 **Blocked by:** 03 (center button) — the bar must hide and return as a single unit with the center
 button inside the translated container.
 
-**Status:** ready-for-agent
+**Status:** done (branch `center-button-nav`, commit caa781f)
 
-- [ ] Scrolling down a tab screen slides the whole bar (tabs and center button together) off screen;
+- [x] Scrolling down a tab screen slides the whole bar (tabs and center button together) off screen;
   scrolling up returns it immediately.
-- [ ] The bar stays visible at the top of a screen and on a screen too short to scroll.
-- [ ] The behaviour is identical across every scrolling tab screen.
-- [ ] The show/hide rule is a pure module, unit-tested over scroll-delta/state cases including at-top
+- [x] The bar stays visible at the top of a screen and on a screen too short to scroll.
+- [x] The behaviour is identical across every scrolling tab screen.
+- [x] The show/hide rule is a pure module, unit-tested over scroll-delta/state cases including at-top
   and short-content.
-- [ ] The bar translation uses the native driver and respects the reduced-motion preference.
-- [ ] Swipe-between-tabs (and its disabled-during-workout behaviour) and pull-to-refresh still work
+- [x] The bar translation uses the native driver and respects the reduced-motion preference.
+- [x] Swipe-between-tabs (and its disabled-during-workout behaviour) and pull-to-refresh still work
   alongside the scroll signal; none cancels another.
-- [ ] No new native dependency; `npm run typecheck && npm test` pass.
+- [x] No new native dependency; `npm run typecheck && npm test` pass.

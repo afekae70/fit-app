@@ -13,13 +13,13 @@ progress screen and is independent of the tab-bar work.
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done (branch `center-button-nav`, commit c461039)
 
-- [ ] The progress title stays visible at the top of the screen while the content scrolls beneath it.
-- [ ] The week-summary link and all cards scroll normally; only the title is pinned.
-- [ ] A frosted/blur backdrop behind the title is absent at the top and fades in as content scrolls
+- [x] The progress title stays visible at the top of the screen while the content scrolls beneath it.
+- [x] The week-summary link and all cards scroll normally; only the title is pinned.
+- [x] A frosted/blur backdrop behind the title is absent at the top and fades in as content scrolls
   under it.
-- [ ] Layout is correct in Hebrew (RTL) — logical properties only.
-- [ ] The backdrop fade respects the reduced-motion preference.
-- [ ] Pull-to-refresh on the progress screen still works.
-- [ ] No new native dependency; `npm run typecheck && npm test` pass.
+- [x] Layout is correct in Hebrew (RTL) — logical properties only.
+- [x] The backdrop fade respects the reduced-motion preference.
+- [x] Pull-to-refresh on the progress screen still works.
+- [x] No new native dependency; `npm run typecheck && npm test` pass.

@@ -1,5 +1,10 @@
 # Center-button navigation, hide-on-scroll, and sticky progress header
 
+> **Status: implemented** on branch `center-button-nav` (all four tickets done).
+> Verified with `npm test` (full suite green) and `npm run typecheck` (clean apart from one
+> unrelated pre-existing error in `NotificationRouter.tsx`). On-device visual confirmation of the
+> animations, sticky header and hide-on-scroll is left to the developer (Expo Go SDK-54 pin).
+
 ## Problem Statement
 
 The bottom navigation is a flat bar of four equal tabs (היום · אימון · תוכנית · התקדמות).

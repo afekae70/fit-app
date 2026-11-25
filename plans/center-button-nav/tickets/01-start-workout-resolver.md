@@ -19,15 +19,16 @@ covered by repository-layer tests; only the resolver's decision is asserted here
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done (branch `center-button-nav`, commit ce5c2ce)
 
-- [ ] A pure resolver module returns *start-from-plan-day* with the correct plan-day id when a plan
+- [x] A pure resolver module returns *start-from-plan-day* with the correct plan-day id when a plan
   day is scheduled for today.
-- [ ] It returns *start-empty* on a scheduled rest day, an unplanned day, and when there is no plan.
-- [ ] It expresses "an open session wins" (resume rather than start a second), consistent with
+- [x] It returns *start-empty* on a scheduled rest day, an unplanned day, and when there is no plan.
+- [x] It expresses "an open session wins" (resume rather than start a second), consistent with
   today's behaviour.
-- [ ] Unit tests cover every state (planned / rest / unplanned / no plan, and open-session-present),
+- [x] Unit tests cover every state (planned / rest / unplanned / no plan, and open-session-present),
   with no database or navigator mock.
-- [ ] The Today screen's start-workout action is rewired onto the resolver with identical observed
+- [x] The Today screen's start-workout action is rewired onto the resolver with identical observed
   behaviour.
-- [ ] `npm run typecheck && npm test` pass.
+- [x] `npm run typecheck && npm test` pass. (One unrelated pre-existing typecheck
+  error in `NotificationRouter.tsx`, identical to `main`, is outside this feature.)
