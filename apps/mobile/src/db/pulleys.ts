@@ -48,6 +48,21 @@ export async function createPulley(
   return (await db.get<PulleyRow>(`SELECT * FROM exercise_pulleys WHERE id = ?`, [id]))!;
 }
 
+/**
+ * Put one exercise occurrence on a pulley, or on none. The whole occurrence moves: its sets
+ * carry no pulley of their own.
+ */
+export async function assignPulleyToOccurrence(
+  db: SqlExecutor,
+  sessionExerciseId: string,
+  pulleyId: string | null,
+): Promise<void> {
+  await db.run(`UPDATE session_exercises SET pulley_id = ? WHERE id = ?`, [
+    pulleyId,
+    sessionExerciseId,
+  ]);
+}
+
 /** One exercise's pulleys in their order, archived ones left out. */
 export async function listActivePulleys(
   db: SqlExecutor,

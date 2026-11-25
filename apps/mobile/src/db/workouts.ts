@@ -449,11 +449,11 @@ export async function swapSessionExercise(
   const at = clock();
 
   if (done.length === 0) {
-    await db.run(`UPDATE session_exercises SET exercise_key = ?, updated_at = ? WHERE id = ?`, [
-      newExerciseKey,
-      at,
-      sessionExerciseId,
-    ]);
+    // The pulley was picked for the old exercise, so it goes with it.
+    await db.run(
+      `UPDATE session_exercises SET exercise_key = ?, pulley_id = NULL, updated_at = ? WHERE id = ?`,
+      [newExerciseKey, at, sessionExerciseId],
+    );
     // Blanked, not deleted: the number of sets is the shape of what was planned, and that is
     // usually still what the user wants from the replacement.
     await db.run(
@@ -1236,6 +1236,11 @@ export async function getPreviousSessionSets(
    * a different bench. See `sessionType.ts`.
    */
   sameType?: SessionType | null,
+  /**
+   * Restrict "last time" to occurrences on this pulley; null means occurrences on none (which
+   * is every row from before pulleys existed). See docs/specs/pulley-tracking.md.
+   */
+  pulleyId: string | null = null,
 ): Promise<
   {
     set_index: number;
@@ -1263,6 +1268,7 @@ export async function getPreviousSessionSets(
        JOIN workout_sessions ws  ON ws.id = se.session_id AND ws.deleted_at IS NULL
       WHERE ws.user_id = ?
         AND se.exercise_key = ?
+        AND se.pulley_id IS ?
         AND s.deleted_at IS NULL
         AND ws.id = (
           SELECT prev_ws.id
@@ -1271,6 +1277,7 @@ export async function getPreviousSessionSets(
               ON prev_se.session_id = prev_ws.id AND prev_se.deleted_at IS NULL
            WHERE prev_ws.user_id = ?
              AND prev_se.exercise_key = ?
+             AND prev_se.pulley_id IS ?
              AND prev_ws.deleted_at IS NULL
              AND (? IS NULL OR prev_ws.id <> ?)
              AND ${type.sql}
@@ -1285,7 +1292,17 @@ export async function getPreviousSessionSets(
            LIMIT 1
         )
       ORDER BY s.set_index`,
-    [userId, exerciseKey, userId, exerciseKey, exclude, exclude, ...type.params],
+    [
+      userId,
+      exerciseKey,
+      pulleyId,
+      userId,
+      exerciseKey,
+      pulleyId,
+      exclude,
+      exclude,
+      ...type.params,
+    ],
   );
 }
 
@@ -1307,8 +1324,16 @@ export async function getPreviousSetKinds(
   exerciseKey: string,
   excludeSessionId?: string,
   sameType?: SessionType | null,
+  pulleyId: string | null = null,
 ): Promise<RowKind[]> {
-  const sets = await getPreviousSessionSets(db, userId, exerciseKey, excludeSessionId, sameType);
+  const sets = await getPreviousSessionSets(
+    db,
+    userId,
+    exerciseKey,
+    excludeSessionId,
+    sameType,
+    pulleyId,
+  );
   const firstCard = Math.min(...sets.map((set) => set.exercise_order));
   return sets
     .filter((set) => set.exercise_order === firstCard)
@@ -1353,6 +1378,8 @@ export async function addOpeningSets(
     sameType?: SessionType | null;
     targetSets?: number | null;
     fromLastTime?: boolean;
+    /** The pulley the occurrence is on; last time is then read from that pulley alone. */
+    pulleyId?: string | null;
   } = {},
   clock: Clock = defaultClock,
 ): Promise<number> {
@@ -1365,7 +1392,14 @@ export async function addOpeningSets(
   const last =
     options.fromLastTime === false
       ? []
-      : await getPreviousSetKinds(db, userId, exerciseKey, sessionId, options.sameType);
+      : await getPreviousSetKinds(
+          db,
+          userId,
+          exerciseKey,
+          sessionId,
+          options.sameType,
+          options.pulleyId ?? null,
+        );
   const rows = openingRows(last, options.targetSets);
 
   for (const row of rows) {

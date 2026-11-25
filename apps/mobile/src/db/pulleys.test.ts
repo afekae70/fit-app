@@ -5,8 +5,23 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { SqlExecutor } from './executor.js';
-import { createPulley, listActivePulleys } from './pulleys.js';
+import { assignPulleyToOccurrence, createPulley, listActivePulleys } from './pulleys.js';
 import { createTestExecutor } from './testUtils.js';
+import { getSessionType } from './sessionType.js';
+import {
+  addExerciseToSession,
+  addOpeningSets,
+  addSet,
+  finishSession,
+  getPreviousSessionSets,
+  listSessionExercises,
+  listSets,
+  markSetDone,
+  renameSession,
+  repeatSession,
+  startSession,
+  swapSessionExercise,
+} from './workouts.js';
 
 const USER = 'user-1';
 
@@ -74,5 +89,163 @@ describe('pulley definitions', () => {
 
   it('is empty for an exercise with no pulleys', async () => {
     expect(await listActivePulleys(db, USER, 'Cable Fly')).toEqual([]);
+  });
+});
+
+describe('the pulley an exercise was done on', () => {
+  it('is set on an occurrence, read back, changed and cleared', async () => {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    const a = await createPulley(db, USER, newId, 'Cable Fly', { name: 'A' }, clock);
+    const b = await createPulley(db, USER, newId, 'Cable Fly', { name: 'B' }, clock);
+    const pulleyOf = async () => (await listSessionExercises(db, sessionId))[0]!.pulley_id;
+
+    expect(await pulleyOf()).toBeNull();
+    await assignPulleyToOccurrence(db, exerciseId, a.id);
+    expect(await pulleyOf()).toBe(a.id);
+    await assignPulleyToOccurrence(db, exerciseId, b.id);
+    expect(await pulleyOf()).toBe(b.id);
+    await assignPulleyToOccurrence(db, exerciseId, null);
+    expect(await pulleyOf()).toBeNull();
+  });
+});
+
+describe('last time, on the same pulley', () => {
+  /** A finished workout with one card of Cable Fly per entry: `[pulleyId, weightKg]`. */
+  async function trained(...cards: [string | null, number][]) {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    for (const [pulleyId, weightKg] of cards) {
+      const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+      await assignPulleyToOccurrence(db, exerciseId, pulleyId);
+      await addSet(db, newId, exerciseId, { weightKg, reps: 10 }, clock);
+    }
+    await finishSession(db, USER, sessionId, {}, clock);
+    return sessionId;
+  }
+
+  const previous = async (pulleyId: string | null, exclude?: string) =>
+    (await getPreviousSessionSets(db, USER, 'Cable Fly', exclude, null, pulleyId)).map(
+      (set) => set.weight_kg,
+    );
+
+  it('draws only from the same pulley, and the no-pulley bucket only from untagged rows', async () => {
+    await trained([null, 10]); // before pulleys existed
+    await trained(['A', 20]);
+    await trained(['B', 30]);
+
+    expect(await previous('A')).toEqual([20]);
+    expect(await previous('B')).toEqual([30]);
+    expect(await previous(null)).toEqual([10]);
+  });
+
+  it('starts a new pulley clean', async () => {
+    await trained([null, 10]);
+    await trained(['A', 20]);
+    expect(await previous('C')).toEqual([]);
+  });
+
+  it('takes only the matching card from a workout that had the exercise on two pulleys', async () => {
+    await trained(['A', 20], ['B', 30]);
+    expect(await previous('A')).toEqual([20]);
+    expect(await previous('B')).toEqual([30]);
+  });
+
+  it('behaves as before when no pulley is passed', async () => {
+    await trained([null, 10]);
+    await trained(['A', 20]);
+    expect(
+      (await getPreviousSessionSets(db, USER, 'Cable Fly')).map((set) => set.weight_kg),
+    ).toEqual([10]);
+  });
+});
+
+describe('opening sets, on the same pulley in the same kind of workout', () => {
+  /** A finished workout called `name` with one Cable Fly card on `pulleyId`, `warmups` + 1 work set. */
+  async function trained(name: string, pulleyId: string | null, warmups: number) {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    await renameSession(db, USER, sessionId, name, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await assignPulleyToOccurrence(db, exerciseId, pulleyId);
+    for (let i = 0; i < warmups; i++) {
+      await addSet(db, newId, exerciseId, { weightKg: 5, reps: 10, isWarmup: true }, clock);
+    }
+    await addSet(db, newId, exerciseId, { weightKg: 20, reps: 10 }, clock);
+    await finishSession(db, USER, sessionId, {}, clock);
+  }
+
+  /** The rows a new `name` workout opens with for Cable Fly on `pulleyId`: u = warm-up, w = work. */
+  async function opening(name: string, pulleyId: string | null) {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    await renameSession(db, USER, sessionId, name, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    const sameType = await getSessionType(db, sessionId);
+    await addOpeningSets(
+      db,
+      USER,
+      newId,
+      sessionId,
+      exerciseId,
+      'Cable Fly',
+      { sameType, pulleyId },
+      clock,
+    );
+    return (await listSets(db, exerciseId)).map((set) => (set.is_warmup ? 'u' : 'w')).join('');
+  }
+
+  it('mirrors the same pulley in the same workout, not another pulley or another workout', async () => {
+    await trained('Push', 'A', 1);
+    await trained('Push', 'B', 2);
+    await trained('Pull', 'A', 3);
+    await trained('Push', null, 4);
+
+    expect(await opening('Push', 'A')).toBe('uw');
+    expect(await opening('Push', 'B')).toBe('uuw');
+    expect(await opening('Pull', 'A')).toBe('uuuw');
+    expect(await opening('Push', null)).toBe('uuuuw');
+  });
+
+  it('opens a new pulley with a single blank set', async () => {
+    await trained('Push', 'A', 2);
+    expect(await opening('Push', 'C')).toBe('w');
+  });
+});
+
+describe('a pulley stays with the exercise it was picked for', () => {
+  it('is cleared when an untouched exercise is swapped for another', async () => {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await addSet(db, newId, exerciseId, {}, clock);
+    await assignPulleyToOccurrence(db, exerciseId, 'A');
+
+    const kept = await swapSessionExercise(db, newId, exerciseId, 'Lat Pulldown', clock);
+    expect(kept).toBe(exerciseId);
+    expect((await listSessionExercises(db, sessionId))[0]!.pulley_id).toBeNull();
+  });
+
+  it('stays on the done part, and the replacement starts with none, when a swap splits', async () => {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    const setId = await addSet(db, newId, exerciseId, { weightKg: 20, reps: 10 }, clock);
+    await markSetDone(db, setId, true, clock);
+    await assignPulleyToOccurrence(db, exerciseId, 'A');
+
+    await swapSessionExercise(db, newId, exerciseId, 'Lat Pulldown', clock);
+    expect(
+      (await listSessionExercises(db, sessionId)).map((e) => [e.exercise_key, e.pulley_id]),
+    ).toEqual([
+      ['Cable Fly', 'A'],
+      ['Lat Pulldown', null],
+    ]);
+  });
+
+  it('is not copied when a workout is repeated', async () => {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await addSet(db, newId, exerciseId, { weightKg: 20, reps: 10 }, clock);
+    await assignPulleyToOccurrence(db, exerciseId, 'A');
+    await finishSession(db, USER, sessionId, {}, clock);
+
+    const repeated = (await repeatSession(db, USER, newId, sessionId, clock))!;
+    expect((await listSessionExercises(db, repeated))[0]!.pulley_id).toBeNull();
   });
 });
