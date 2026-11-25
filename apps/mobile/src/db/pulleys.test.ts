@@ -308,6 +308,20 @@ describe('picking a pulley for an untouched exercise reshapes its rows', () => {
     await reshapeOpeningSetsForPulley(db, USER, newId, exerciseId, 'C', sameType, clock);
     expect(await shape(exerciseId)).toBe('w');
   });
+
+  it('keeps the planned number of sets', async () => {
+    await trained('A', 2);
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    await renameSession(db, USER, sessionId, 'Push', clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    const sameType = await getSessionType(db, sessionId);
+    const plan = { sameType, targetSets: 4 };
+    await addOpeningSets(db, USER, newId, sessionId, exerciseId, 'Cable Fly', plan, clock);
+    expect(await shape(exerciseId)).toBe('wwww');
+
+    await reshapeOpeningSetsForPulley(db, USER, newId, exerciseId, 'A', sameType, clock);
+    expect(await shape(exerciseId)).toBe('uuww');
+  });
 });
 
 describe('a pulley stays with the exercise it was picked for', () => {

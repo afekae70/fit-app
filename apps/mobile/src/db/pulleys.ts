@@ -105,7 +105,8 @@ export async function reshapeOpeningSetsForPulley(
     occurrence.session_id,
     sessionExerciseId,
     occurrence.exercise_key,
-    { sameType, pulleyId },
+    // The current working rows stand in for the plan's target, so a reshape never drops planned sets.
+    { sameType, pulleyId, targetSets: sets.filter((set) => !set.is_warmup).length },
     clock,
   );
   return true;
