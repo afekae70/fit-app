@@ -1,6 +1,6 @@
 # Spec: Per-pulley tracking for cable exercises
 
-> Status: ready-for-agent (local draft — not yet published to an issue tracker)
+> Status: implemented on branch `pulley-tracking` (local draft — not yet published to an issue tracker)
 
 ## Problem Statement
 
