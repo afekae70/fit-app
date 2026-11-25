@@ -63,6 +63,7 @@ import { startSessionFromPlanDay } from '../../src/db/plans.js';
 import { getExecutor, newId } from '../../src/db/provider.js';
 import { localDate } from '../../src/db/schedule.js';
 import { getActiveSession, getWorkoutStreak } from '../../src/db/workouts.js';
+import { resolveStartWorkout } from '../../src/workout/startWorkout.js';
 import { syncWorkoutReminders } from '../../src/reminders/sync.js';
 import { hapticLight } from '../../src/haptics.js';
 import { useTheme } from '../../src/ThemeProvider.js';
@@ -205,10 +206,13 @@ export default function TodayScreen() {
     void hapticLight();
     void (async () => {
       const db = await getExecutor();
-      const planDayId = data?.workout?.planDayId;
+      const action = resolveStartWorkout({
+        hasActiveSession: !!(await getActiveSession(db, userId)),
+        planDayId: data?.workout?.planDayId,
+      });
 
-      if (!(await getActiveSession(db, userId)) && planDayId) {
-        await startSessionFromPlanDay(db, userId, newId, planDayId);
+      if (action.kind === 'start-plan-day') {
+        await startSessionFromPlanDay(db, userId, newId, action.planDayId);
       }
       router.push('/(tabs)/workouts');
     })();
