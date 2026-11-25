@@ -11,7 +11,9 @@ import {
   bestSetPerPulley,
   createPulley,
   listActivePulleys,
+  pulleyNamesById,
   renamePulley,
+  reshapeOpeningSetsForPulley,
   setPulleyDifficulty,
 } from './pulleys.js';
 import { createTestExecutor } from './testUtils.js';
@@ -29,6 +31,7 @@ import {
   repeatSession,
   startSession,
   swapSessionExercise,
+  updateSet,
 } from './workouts.js';
 
 const USER = 'user-1';
@@ -78,12 +81,34 @@ describe('pulley definitions', () => {
     await createPulley(db, USER, newId, 'Cable Fly', { name: 'A' }, clock);
     await createPulley(db, USER, newId, 'Lat Pulldown', { name: 'Other exercise' }, clock);
     await createPulley(db, 'user-2', newId, 'Cable Fly', { name: 'Other user' }, clock);
-    await createPulley(db, USER, newId, 'Cable Fly', { name: 'B', difficulty: 'easy' }, clock);
+    await createPulley(db, USER, newId, 'Cable Fly', { name: 'B' }, clock);
 
     const listed = await listActivePulleys(db, USER, 'Cable Fly');
     expect(listed.map((p) => [p.name, p.order_index])).toEqual([
       ['A', 0],
       ['B', 1],
+    ]);
+  });
+
+  it('lists easy, medium, hard, then unlabelled, in creation order within each', async () => {
+    for (const [name, difficulty] of [
+      ['None 1', null],
+      ['Hard', 'hard'],
+      ['Easy 1', 'easy'],
+      ['Medium', 'medium'],
+      ['None 2', null],
+      ['Easy 2', 'easy'],
+    ] as const) {
+      await createPulley(db, USER, newId, 'Cable Fly', { name, difficulty }, clock);
+    }
+
+    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual([
+      'Easy 1',
+      'Easy 2',
+      'Medium',
+      'Hard',
+      'None 1',
+      'None 2',
     ]);
   });
 
@@ -218,6 +243,73 @@ describe('opening sets, on the same pulley in the same kind of workout', () => {
   });
 });
 
+describe('picking a pulley for an untouched exercise reshapes its rows', () => {
+  /** A finished Push workout with one Cable Fly card on `pulleyId`: `warmups` + 1 work set. */
+  async function trained(pulleyId: string | null, warmups: number) {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    await renameSession(db, USER, sessionId, 'Push', clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await assignPulleyToOccurrence(db, exerciseId, pulleyId);
+    for (let i = 0; i < warmups; i++) {
+      await addSet(db, newId, exerciseId, { weightKg: 5, reps: 10, isWarmup: true }, clock);
+    }
+    await addSet(db, newId, exerciseId, { weightKg: 20, reps: 10 }, clock);
+    await finishSession(db, USER, sessionId, {}, clock);
+  }
+
+  /** A new Push workout with Cable Fly opened on no pulley; returns its ids and type. */
+  async function opened() {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    await renameSession(db, USER, sessionId, 'Push', clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    const sameType = await getSessionType(db, sessionId);
+    await addOpeningSets(db, USER, newId, sessionId, exerciseId, 'Cable Fly', { sameType }, clock);
+    return { exerciseId, sameType };
+  }
+
+  const shape = async (exerciseId: string) =>
+    (await listSets(db, exerciseId)).map((set) => (set.is_warmup ? 'u' : 'w')).join('');
+
+  it('replaces blank rows with the ones that pulley had last time', async () => {
+    await trained(null, 0);
+    await trained('A', 2);
+    const { exerciseId, sameType } = await opened();
+    expect(await shape(exerciseId)).toBe('w');
+
+    await assignPulleyToOccurrence(db, exerciseId, 'A');
+    expect(
+      await reshapeOpeningSetsForPulley(db, USER, newId, exerciseId, 'A', sameType, clock),
+    ).toBe(true);
+    expect(await shape(exerciseId)).toBe('uuw');
+  });
+
+  it('leaves the rows alone once any set has a value or is done', async () => {
+    await trained('A', 2);
+    const valued = await opened();
+    await addSet(db, newId, valued.exerciseId, {}, clock);
+    await updateSet(db, (await listSets(db, valued.exerciseId))[1]!.id, { reps: 8 }, clock);
+    const done = await opened();
+    await markSetDone(db, (await listSets(db, done.exerciseId))[0]!.id, true, clock);
+
+    for (const { exerciseId, sameType } of [valued, done]) {
+      const before = await listSets(db, exerciseId);
+      expect(
+        await reshapeOpeningSetsForPulley(db, USER, newId, exerciseId, 'A', sameType, clock),
+      ).toBe(false);
+      expect(await listSets(db, exerciseId)).toEqual(before);
+    }
+  });
+
+  it('opens a pulley with no history on a single blank set, as addOpeningSets does', async () => {
+    await trained(null, 2);
+    const { exerciseId, sameType } = await opened();
+    expect(await shape(exerciseId)).toBe('uuw');
+
+    await reshapeOpeningSetsForPulley(db, USER, newId, exerciseId, 'C', sameType, clock);
+    expect(await shape(exerciseId)).toBe('w');
+  });
+});
+
 describe('a pulley stays with the exercise it was picked for', () => {
   it('is cleared when an untouched exercise is swapped for another', async () => {
     const sessionId = await startSession(db, USER, newId, {}, clock);
@@ -280,6 +372,21 @@ describe('setting a pulley’s difficulty', () => {
     expect((await setPulleyDifficulty(db, pulley.id, 'easy', clock)).difficulty).toBe('easy');
     expect((await setPulleyDifficulty(db, pulley.id, 'hard', clock)).difficulty).toBe('hard');
     expect((await setPulleyDifficulty(db, pulley.id, null, clock)).difficulty).toBeNull();
+  });
+});
+
+describe('pulley names by id', () => {
+  it('names each pulley asked for, archived ones included, and skips unknown ids', async () => {
+    const kept = await createPulley(db, USER, newId, 'Cable Fly', { name: 'Kept' }, clock);
+    const gone = await createPulley(db, USER, newId, 'Cable Fly', { name: 'Gone' }, clock);
+    await createPulley(db, USER, newId, 'Cable Fly', { name: 'Not asked' }, clock);
+    await archivePulley(db, gone.id, clock);
+
+    expect(await pulleyNamesById(db, [kept.id, gone.id, 'missing'])).toEqual({
+      [kept.id]: 'Kept',
+      [gone.id]: 'Gone',
+    });
+    expect(await pulleyNamesById(db, [])).toEqual({});
   });
 });
 

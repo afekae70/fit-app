@@ -26,7 +26,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, PencilSimple } from 'phosphor-react-native';
 
-import type { PulleyDifficulty, PulleyRow } from '../../db/pulleys.js';
+import type { PulleyBest, PulleyDifficulty, PulleyRow } from '../../db/pulleys.js';
 import { isRtlLanguage, type Language } from '../../i18n/index.js';
 import { useTheme } from '../../ThemeProvider.js';
 import { fontSize, radius, spacing, type ColorPalette } from '../../theme.js';
@@ -38,6 +38,14 @@ import { Text, TextInput } from '../Text.js';
 import { Button, Segmented } from '../ui.js';
 
 type DifficultyChoice = PulleyDifficulty | 'none';
+
+/** Each choice's label, in the order the choices are offered. */
+const DIFFICULTY_LABEL_KEYS = {
+  none: 'pulley.noDifficulty',
+  easy: 'pulley.easy',
+  medium: 'pulley.medium',
+  hard: 'pulley.hard',
+} as const satisfies Record<DifficultyChoice, string>;
 
 export function PulleySheet({
   pulleys,
@@ -52,7 +60,7 @@ export function PulleySheet({
 }: {
   pulleys: readonly PulleyRow[];
   /** Best working set per pulley id; a pulley with nothing logged has no entry. */
-  bests: Readonly<Record<string, { weight_kg: number; reps: number }>>;
+  bests: Readonly<Record<string, PulleyBest>>;
   selectedId: string | null;
   /** Null puts the occurrence back on no pulley. */
   onPick: (pulleyId: string | null) => void;
@@ -79,18 +87,14 @@ export function PulleySheet({
   const [editName, setEditName] = useState('');
   const unit = useUnit();
 
-  const difficultyLabel = (value: PulleyDifficulty) =>
-    value === 'easy' ? t('pulley.easy') : value === 'medium' ? t('pulley.medium') : t('pulley.hard');
+  const difficultyLabel = (value: DifficultyChoice) => t(DIFFICULTY_LABEL_KEYS[value]);
 
   const trimmed = name.trim();
   const editTrimmed = editName.trim();
 
-  const difficultyOptions = [
-    { value: 'none' as const, label: t('pulley.noDifficulty') },
-    { value: 'easy' as const, label: t('pulley.easy') },
-    { value: 'medium' as const, label: t('pulley.medium') },
-    { value: 'hard' as const, label: t('pulley.hard') },
-  ];
+  const difficultyOptions = (Object.keys(DIFFICULTY_LABEL_KEYS) as DifficultyChoice[]).map(
+    (value) => ({ value, label: difficultyLabel(value) }),
+  );
 
   const bestLabel = (pulleyId: string) => {
     const best = bests[pulleyId];

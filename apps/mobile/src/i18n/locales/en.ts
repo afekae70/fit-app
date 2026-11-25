@@ -430,6 +430,7 @@ export const en = {
     archive: 'Archive',
     archiveConfirm: 'Archive "{{name}}"? It stops being offered; its history stays.',
     archived: 'Archived pulley',
+    on: 'Pulley: {{name}}',
   },
   coach: {
     title: 'AI coach',

@@ -6,7 +6,8 @@
  */
 
 import type { SqlExecutor } from './executor.js';
-import type { Clock, IdFactory } from './workouts.js';
+import type { SessionType } from './sessionType.js';
+import { addOpeningSets, listSets, removeSet, type Clock, type IdFactory } from './workouts.js';
 
 export type PulleyDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -22,6 +23,9 @@ export interface PulleyRow {
   deleted_at: string | null;
   remote_updated_at: string | null;
 }
+
+/** A pulley's best working set. */
+export type PulleyBest = { weight_kg: number; reps: number };
 
 const defaultClock: Clock = () => new Date().toISOString();
 
@@ -63,7 +67,54 @@ export async function assignPulleyToOccurrence(
   ]);
 }
 
-/** One exercise's pulleys in their order, archived ones left out. */
+/**
+ * After a pulley pick: give an occurrence nobody has started the opening rows that pulley had
+ * last time, by clearing its blank rows and running `addOpeningSets` again. Returns whether it
+ * did.
+ */
+export async function reshapeOpeningSetsForPulley(
+  db: SqlExecutor,
+  userId: string,
+  newId: IdFactory,
+  sessionExerciseId: string,
+  pulleyId: string | null,
+  sameType: SessionType | null,
+  clock: Clock = defaultClock,
+): Promise<boolean> {
+  const occurrence = await db.get<{ session_id: string; exercise_key: string }>(
+    `SELECT session_id, exercise_key FROM session_exercises WHERE id = ?`,
+    [sessionExerciseId],
+  );
+  const sets = await listSets(db, sessionExerciseId);
+  const touched = sets.some(
+    (set) =>
+      set.done_at !== null ||
+      set.weight_kg !== null ||
+      set.reps !== null ||
+      set.duration_seconds !== null ||
+      set.distance_m !== null ||
+      set.rpe !== null ||
+      set.to_failure === 1,
+  );
+  if (!occurrence || touched) return false;
+  for (const set of sets) await removeSet(db, set.id, clock);
+  await addOpeningSets(
+    db,
+    userId,
+    newId,
+    occurrence.session_id,
+    sessionExerciseId,
+    occurrence.exercise_key,
+    { sameType, pulleyId },
+    clock,
+  );
+  return true;
+}
+
+/**
+ * One exercise's pulleys, archived ones left out: easy, medium, hard, then unlabelled, each
+ * group in the order the pulleys were made.
+ */
 export async function listActivePulleys(
   db: SqlExecutor,
   userId: string,
@@ -72,9 +123,23 @@ export async function listActivePulleys(
   return db.all<PulleyRow>(
     `SELECT * FROM exercise_pulleys
       WHERE user_id = ? AND exercise_key = ? AND deleted_at IS NULL
-      ORDER BY order_index`,
+      ORDER BY CASE difficulty WHEN 'easy' THEN 0 WHEN 'medium' THEN 1 WHEN 'hard' THEN 2 ELSE 3 END,
+               order_index`,
     [userId, exerciseKey],
   );
+}
+
+/** The names of these pulleys by id, archived ones included: a past workout still names its pulley. */
+export async function pulleyNamesById(
+  db: SqlExecutor,
+  ids: string[],
+): Promise<Record<string, string>> {
+  if (ids.length === 0) return {};
+  const rows = await db.all<{ id: string; name: string }>(
+    `SELECT id, name FROM exercise_pulleys WHERE id IN (${ids.map(() => '?').join(', ')})`,
+    ids,
+  );
+  return Object.fromEntries(rows.map((row) => [row.id, row.name]));
 }
 
 /** Change one column of a pulley and hand the row back. `column` is never user input. */
@@ -136,8 +201,8 @@ export async function bestSetPerPulley(
   db: SqlExecutor,
   userId: string,
   exerciseKey: string,
-): Promise<Record<string, { weight_kg: number; reps: number }>> {
-  const rows = await db.all<{ pulley_id: string; weight_kg: number; reps: number }>(
+): Promise<Record<string, PulleyBest>> {
+  const rows = await db.all<PulleyBest & { pulley_id: string }>(
     `SELECT pulley_id, weight_kg, reps FROM (
        SELECT se.pulley_id, s.weight_kg, s.reps,
               ROW_NUMBER() OVER (

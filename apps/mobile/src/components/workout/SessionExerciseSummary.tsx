@@ -58,10 +58,13 @@ export function SessionExerciseSummary({
   seed,
   name,
   sets,
+  pulleyName = null,
 }: {
   seed: ExerciseSeed | undefined;
   name: string;
   sets: readonly SummarySet[];
+  /** The pulley this exercise was done on; nothing is shown for none. */
+  pulleyName?: string | null;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -94,6 +97,7 @@ export function SessionExerciseSummary({
               ? ` · ${formatVolume(volume, unit)} ${t(`common.${weightUnitKey(unit)}`)}`
               : ''}
           </Text>
+          {pulleyName ? <Text style={s.meta}>{t('pulley.on', { name: pulleyName })}</Text> : null}
         </View>
       </View>
 

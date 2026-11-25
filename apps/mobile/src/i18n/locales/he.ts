@@ -419,6 +419,7 @@ export const he = {
     archive: 'העברה לארכיון',
     archiveConfirm: 'להעביר את "{{name}}" לארכיון? הוא לא יוצע יותר, וההיסטוריה שלו נשמרת.',
     archived: 'פולי בארכיון',
+    on: 'על פולי: {{name}}',
   },
   coach: {
     title: 'מאמן AI',

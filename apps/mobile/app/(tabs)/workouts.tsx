@@ -100,7 +100,9 @@ import {
   createPulley,
   listActivePulleys,
   renamePulley,
+  reshapeOpeningSetsForPulley,
   setPulleyDifficulty,
+  type PulleyBest,
   type PulleyDifficulty,
   type PulleyRow,
 } from '../../src/db/pulleys.js';
@@ -270,9 +272,7 @@ export default function WorkoutsScreen() {
   /** Each cable exercise's pulleys, by exercise key. */
   const [pulleys, setPulleys] = useState<Record<string, PulleyRow[]>>({});
   /** Each cable exercise's best working set per pulley id, by exercise key. */
-  const [pulleyBests, setPulleyBests] = useState<
-    Record<string, Record<string, { weight_kg: number; reps: number }>>
-  >({});
+  const [pulleyBests, setPulleyBests] = useState<Record<string, Record<string, PulleyBest>>>({});
   /** The occurrence whose pulley sheet is open. */
   const [pulleySheetFor, setPulleySheetFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -431,10 +431,7 @@ export default function WorkoutsScreen() {
 
       const nextPrevious: Record<string, PreviousSet[] | null> = {};
       const nextPulleys: Record<string, PulleyRow[]> = {};
-      const nextPulleyBests: Record<
-        string,
-        Record<string, { weight_kg: number; reps: number }>
-      > = {};
+      const nextPulleyBests: Record<string, Record<string, PulleyBest>> = {};
       const nextStalling: Record<string, boolean> = {};
       const nextBests: Record<string, Best | null> = {};
       for (const exercise of loaded) {
@@ -1538,15 +1535,25 @@ export default function WorkoutsScreen() {
   };
 
   /*
-   * The whole occurrence moves to the pulley; its rows stay. They hold no numbers until ticked
-   * (see addOpeningSets), and what they show comes from `previous`, which the reload reads
-   * for the new pulley — so nothing on the card is left pointing at the old machine.
+   * The whole occurrence moves to the pulley. While none of its rows is done or has a value,
+   * they are reopened as that pulley had them last time; once one is, they stay. Either way
+   * what they show comes from `previous`, which the reload reads for the new pulley — so
+   * nothing on the card is left pointing at the old machine.
    */
   const pulleyOccurrence = exercises.find((e) => e.id === pulleySheetFor) ?? null;
   const pickPulley = async (pulleyId: string | null) => {
     if (!pulleyOccurrence || !sessionId) return;
     setPulleySheetFor(null);
-    await assignPulleyToOccurrence(await getExecutor(), pulleyOccurrence.id, pulleyId);
+    const db = await getExecutor();
+    await assignPulleyToOccurrence(db, pulleyOccurrence.id, pulleyId);
+    await reshapeOpeningSetsForPulley(
+      db,
+      userId,
+      newId,
+      pulleyOccurrence.id,
+      pulleyId,
+      await getSessionType(db, sessionId),
+    );
     await reload(sessionId);
   };
   const addPulley = async (pulley: { name: string; difficulty: PulleyDifficulty | null }) => {
@@ -2061,9 +2068,6 @@ export default function WorkoutsScreen() {
             the workout ends when that is confirmed — so a mis-tap costs nothing. */}
       </ScrollView>
 
-      {/* Last in the column on purpose. KeyboardSafe pads the bottom of this view by the height
-          of the keyboard, and whatever is last sits on top of that padding — which is to say,
-          directly above the keys. Not a Modal: see NumberEntryBar for why that cannot work. */}
       {pulleyOccurrence ? (
         <PulleySheet
           pulleys={pulleys[pulleyOccurrence.exercise_key] ?? []}
@@ -2080,6 +2084,9 @@ export default function WorkoutsScreen() {
         />
       ) : null}
 
+      {/* Last in the column on purpose. KeyboardSafe pads the bottom of this view by the height
+          of the keyboard, and whatever is last sits on top of that padding — which is to say,
+          directly above the keys. Not a Modal: see NumberEntryBar for why that cannot work. */}
       {entry ? (
         <NumberEntryBar
           request={entry}

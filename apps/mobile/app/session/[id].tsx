@@ -58,6 +58,7 @@ import {
   SkeletonScreen,
 } from '../../src/components/ui.js';
 import { getExecutor, newId } from '../../src/db/provider.js';
+import { pulleyNamesById } from '../../src/db/pulleys.js';
 import {
   addExerciseToSession,
   addSetCopyingPrevious,
@@ -110,6 +111,8 @@ export default function SessionDetailScreen() {
   const [session, setSession] = useState<WorkoutSessionRow | null>(null);
   const [exercises, setExercises] = useState<SessionExerciseWithSets[]>([]);
   const [previous, setPrevious] = useState<Record<string, PreviousSet[] | null>>({});
+  /** Pulley names by pulley id, archived ones included. */
+  const [pulleyNames, setPulleyNames] = useState<Record<string, string>>({});
   // What got better than last time, what stayed and what went down. See SessionReviewCard.
   const [review, setReview] = useState<SessionReview | null>(null);
   const [nameDraft, setNameDraft] = useState('');
@@ -155,6 +158,12 @@ export default function SessionDetailScreen() {
       nextPrevious[exercise.id] = sets.length > 0 ? sets : null;
     }
     setPrevious(nextPrevious);
+    setPulleyNames(
+      await pulleyNamesById(
+        db,
+        detail.exercises.flatMap((exercise) => (exercise.pulley_id ? [exercise.pulley_id] : [])),
+      ),
+    );
     setReview(
       reviewSession(
         await loadSessionHistory(db, userId, id),
@@ -679,6 +688,7 @@ export default function SessionDetailScreen() {
                   seed={seed}
                   name={seed ? (isHebrew ? seed.nameHe : seed.nameEn) : exercise.exercise_key}
                   sets={exercise.sets}
+                  pulleyName={exercise.pulley_id ? pulleyNames[exercise.pulley_id] : null}
                 />
               );
             })}
