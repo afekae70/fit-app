@@ -412,6 +412,13 @@ export const he = {
     hard: 'קשה',
     noDifficulty: 'לא צוין',
     add: 'הוספה ובחירה',
+    best: 'שיא: {{value}}',
+    noBest: 'עוד אין סטים',
+    manage: 'ניהול {{name}}',
+    rename: 'שינוי שם',
+    archive: 'העברה לארכיון',
+    archiveConfirm: 'להעביר את "{{name}}" לארכיון? הוא לא יוצע יותר, וההיסטוריה שלו נשמרת.',
+    archived: 'פולי בארכיון',
   },
   coach: {
     title: 'מאמן AI',

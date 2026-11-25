@@ -6,8 +6,10 @@
  * difficulty, which a list of choices cannot hold. The Modal markup is the provider's, so the
  * two read as one component. It hangs from the top, like the provider's searchable sheet and for
  * the same reason: a Modal is its own window, which is not resized for the keyboard, so a text
- * field at the bottom of the screen would be typed blind. Each pulley is a row of its own so that managing it (rename,
- * difficulty, archive, best set) can later sit on that row, in this same sheet.
+ * field at the bottom of the screen would be typed blind. Each pulley is a row of its own, and
+ * managing it (rename, difficulty, archive) opens under that row. Each row also shows the best
+ * set logged on that pulley, so an easy pulley can be read against a hard one — as it was
+ * lifted, never converted.
  */
 
 import { useMemo, useState } from 'react';
@@ -22,12 +24,14 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check } from 'phosphor-react-native';
+import { Check, PencilSimple } from 'phosphor-react-native';
 
 import type { PulleyDifficulty, PulleyRow } from '../../db/pulleys.js';
 import { isRtlLanguage, type Language } from '../../i18n/index.js';
 import { useTheme } from '../../ThemeProvider.js';
 import { fontSize, radius, spacing, type ColorPalette } from '../../theme.js';
+import { kgToDisplay, weightUnitKey } from '../../units.js';
+import { useUnit } from '../../UnitsProvider.js';
 import { Glyph } from '../Glyph.js';
 import { Pressable } from '../Pressable.js';
 import { Text, TextInput } from '../Text.js';
@@ -37,17 +41,27 @@ type DifficultyChoice = PulleyDifficulty | 'none';
 
 export function PulleySheet({
   pulleys,
+  bests,
   selectedId,
   onPick,
   onAdd,
+  onRename,
+  onSetDifficulty,
+  onArchive,
   onClose,
 }: {
   pulleys: readonly PulleyRow[];
+  /** Best working set per pulley id; a pulley with nothing logged has no entry. */
+  bests: Readonly<Record<string, { weight_kg: number; reps: number }>>;
   selectedId: string | null;
   /** Null puts the occurrence back on no pulley. */
   onPick: (pulleyId: string | null) => void;
   /** The name arrives trimmed and never blank. */
   onAdd: (pulley: { name: string; difficulty: PulleyDifficulty | null }) => void;
+  /** The name arrives trimmed and never blank. */
+  onRename: (pulleyId: string, name: string) => void;
+  onSetDifficulty: (pulleyId: string, difficulty: PulleyDifficulty | null) => void;
+  onArchive: (pulley: PulleyRow) => void;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -60,11 +74,111 @@ export function PulleySheet({
 
   const [name, setName] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyChoice>('none');
+  /** The pulley whose management panel is open, and the name being typed for it. */
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const unit = useUnit();
 
   const difficultyLabel = (value: PulleyDifficulty) =>
     value === 'easy' ? t('pulley.easy') : value === 'medium' ? t('pulley.medium') : t('pulley.hard');
 
   const trimmed = name.trim();
+  const editTrimmed = editName.trim();
+
+  const difficultyOptions = [
+    { value: 'none' as const, label: t('pulley.noDifficulty') },
+    { value: 'easy' as const, label: t('pulley.easy') },
+    { value: 'medium' as const, label: t('pulley.medium') },
+    { value: 'hard' as const, label: t('pulley.hard') },
+  ];
+
+  const bestLabel = (pulleyId: string) => {
+    const best = bests[pulleyId];
+    return best
+      ? t('pulley.best', {
+          value: `${kgToDisplay(best.weight_kg, unit)} ${t(`common.${weightUnitKey(unit)}`)} × ${best.reps}`,
+        })
+      : t('pulley.noBest');
+  };
+
+  const pulleyRow = (pulley: PulleyRow) => {
+    const selected = pulley.id === selectedId;
+    const editing = pulley.id === editingId;
+    return (
+      <View key={pulley.id} style={s.pulley}>
+        <View style={s.pulleyLine}>
+          <Pressable
+            onPress={() => onPick(pulley.id)}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            style={({ pressed }) => [
+              s.row,
+              s.pulleyPick,
+              selected && s.rowSelected,
+              pressed && s.pressed,
+            ]}
+          >
+            <View style={s.pulleyText}>
+              <Text style={[s.rowLabel, selected && s.rowLabelSelected]}>
+                {pulley.difficulty
+                  ? `${pulley.name} · ${difficultyLabel(pulley.difficulty)}`
+                  : pulley.name}
+              </Text>
+              <Text style={s.best}>{bestLabel(pulley.id)}</Text>
+            </View>
+            {selected ? <Glyph icon={Check} style={s.rowLabelSelected} /> : null}
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              setEditingId(editing ? null : pulley.id);
+              setEditName(pulley.name);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: editing }}
+            accessibilityLabel={t('pulley.manage', { name: pulley.name })}
+            style={({ pressed }) => [
+              s.row,
+              s.editButton,
+              editing && s.rowSelected,
+              pressed && s.pressed,
+            ]}
+          >
+            <Glyph icon={PencilSimple} style={[s.rowLabel, editing && s.rowLabelSelected]} />
+          </Pressable>
+        </View>
+        {editing ? (
+          <View style={s.manage}>
+            <TextInput
+              value={editName}
+              onChangeText={setEditName}
+              placeholder={t('pulley.namePlaceholder')}
+              placeholderTextColor={colors.textMuted}
+              style={s.input}
+              returnKeyType="done"
+              accessibilityLabel={t('pulley.rename')}
+            />
+            <Button
+              label={t('pulley.rename')}
+              variant="secondary"
+              disabled={editTrimmed === '' || editTrimmed === pulley.name}
+              onPress={() => onRename(pulley.id, editTrimmed)}
+            />
+            <Segmented<DifficultyChoice>
+              label={t('pulley.difficulty')}
+              options={difficultyOptions}
+              selected={pulley.difficulty ?? 'none'}
+              onSelect={(value) => onSetDifficulty(pulley.id, value === 'none' ? null : value)}
+            />
+            <Button
+              label={t('pulley.archive')}
+              variant="danger"
+              onPress={() => onArchive(pulley)}
+            />
+          </View>
+        ) : null}
+      </View>
+    );
+  };
 
   const row = (key: string, label: string, selected: boolean, onPress: () => void) => (
     <Pressable
@@ -97,16 +211,7 @@ export function PulleySheet({
             bounces={false}
             keyboardShouldPersistTaps="handled"
           >
-            {pulleys.map((pulley) =>
-              row(
-                pulley.id,
-                pulley.difficulty
-                  ? `${pulley.name} · ${difficultyLabel(pulley.difficulty)}`
-                  : pulley.name,
-                pulley.id === selectedId,
-                () => onPick(pulley.id),
-              ),
-            )}
+            {pulleys.map(pulleyRow)}
             {row('none', t('pulley.none'), selectedId === null, () => onPick(null))}
 
             <Text style={s.section}>{t('pulley.addTitle')}</Text>
@@ -123,12 +228,7 @@ export function PulleySheet({
             />
             <Segmented<DifficultyChoice>
               label={t('pulley.difficulty')}
-              options={[
-                { value: 'none', label: t('pulley.noDifficulty') },
-                { value: 'easy', label: t('pulley.easy') },
-                { value: 'medium', label: t('pulley.medium') },
-                { value: 'hard', label: t('pulley.hard') },
-              ]}
+              options={difficultyOptions}
               selected={difficulty}
               onSelect={setDifficulty}
             />
@@ -166,6 +266,13 @@ const createStyles = (colors: ColorPalette) =>
     rowLabel: TextStyle;
     rowLabelSelected: TextStyle;
     section: TextStyle;
+    pulley: ViewStyle;
+    pulleyLine: ViewStyle;
+    pulleyPick: ViewStyle;
+    pulleyText: ViewStyle;
+    best: TextStyle;
+    editButton: ViewStyle;
+    manage: ViewStyle;
     input: TextStyle;
     pressed: ViewStyle;
     cancel: ViewStyle;
@@ -210,6 +317,19 @@ const createStyles = (colors: ColorPalette) =>
       fontWeight: '700',
       textAlign: 'auto',
       marginTop: spacing.md,
+    },
+    pulley: { gap: spacing.sm },
+    pulleyLine: { flexDirection: 'row', gap: spacing.sm },
+    pulleyPick: { flex: 1, paddingVertical: spacing.sm },
+    pulleyText: { flexShrink: 1, gap: 2 },
+    best: { color: colors.textMuted, fontSize: fontSize.sm, textAlign: 'auto' },
+    editButton: { width: 52, paddingHorizontal: 0, justifyContent: 'center' },
+    manage: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
     },
     input: {
       color: colors.text,

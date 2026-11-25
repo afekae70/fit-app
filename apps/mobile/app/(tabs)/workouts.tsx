@@ -91,11 +91,16 @@ import {
   type PlanDayTiming,
 } from '../../src/db/plans.js';
 import { getLatestWeight, getProfile } from '../../src/db/metrics.js';
+import type { SqlExecutor } from '../../src/db/executor.js';
 import { getExecutor, newId } from '../../src/db/provider.js';
 import {
+  archivePulley,
   assignPulleyToOccurrence,
+  bestSetPerPulley,
   createPulley,
   listActivePulleys,
+  renamePulley,
+  setPulleyDifficulty,
   type PulleyDifficulty,
   type PulleyRow,
 } from '../../src/db/pulleys.js';
@@ -264,6 +269,10 @@ export default function WorkoutsScreen() {
   const [previous, setPrevious] = useState<Record<string, PreviousSet[] | null>>({});
   /** Each cable exercise's pulleys, by exercise key. */
   const [pulleys, setPulleys] = useState<Record<string, PulleyRow[]>>({});
+  /** Each cable exercise's best working set per pulley id, by exercise key. */
+  const [pulleyBests, setPulleyBests] = useState<
+    Record<string, Record<string, { weight_kg: number; reps: number }>>
+  >({});
   /** The occurrence whose pulley sheet is open. */
   const [pulleySheetFor, setPulleySheetFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -422,6 +431,10 @@ export default function WorkoutsScreen() {
 
       const nextPrevious: Record<string, PreviousSet[] | null> = {};
       const nextPulleys: Record<string, PulleyRow[]> = {};
+      const nextPulleyBests: Record<
+        string,
+        Record<string, { weight_kg: number; reps: number }>
+      > = {};
       const nextStalling: Record<string, boolean> = {};
       const nextBests: Record<string, Best | null> = {};
       for (const exercise of loaded) {
@@ -437,6 +450,11 @@ export default function WorkoutsScreen() {
         const equipment = EXERCISE_BY_KEY.get(exercise.exercise_key)?.equipmentSlug;
         if (equipment && CABLE_EQUIPMENT.has(equipment)) {
           nextPulleys[exercise.exercise_key] ??= await listActivePulleys(
+            db,
+            userId,
+            exercise.exercise_key,
+          );
+          nextPulleyBests[exercise.exercise_key] ??= await bestSetPerPulley(
             db,
             userId,
             exercise.exercise_key,
@@ -462,6 +480,7 @@ export default function WorkoutsScreen() {
       if (!latestReload.isCurrent(ticket)) return loaded;
       setPrevious(nextPrevious);
       setPulleys(nextPulleys);
+      setPulleyBests(nextPulleyBests);
       setStalling(nextStalling);
       setBests(nextBests);
 
@@ -1541,6 +1560,29 @@ export default function WorkoutsScreen() {
     );
     await pickPulley(created.id);
   };
+  const managePulley = async (change: (db: SqlExecutor) => Promise<unknown>) => {
+    if (!sessionId) return;
+    await change(await getExecutor());
+    await reload(sessionId);
+  };
+  /*
+   * The sheet steps aside for the confirmation (a Modal over a Modal is not reliable) and comes
+   * back for the same occurrence afterwards. An occurrence already on the archived pulley keeps
+   * it, like every past one: its chip then reads "archived pulley" until another is picked.
+   */
+  const archivePulleyFromSheet = async (pulley: PulleyRow) => {
+    const occurrenceId = pulleySheetFor;
+    setPulleySheetFor(null);
+    if (
+      await confirm({
+        message: t('pulley.archiveConfirm', { name: pulley.name }),
+        confirmLabel: t('pulley.archive'),
+      })
+    ) {
+      await managePulley((db) => archivePulley(db, pulley.id));
+    }
+    setPulleySheetFor(occurrenceId);
+  };
 
   const renderExercise = (exercise: SessionExerciseWithSets, dragHandle?: DragHandleProps) => {
     const seed = EXERCISE_BY_KEY.get(exercise.exercise_key);
@@ -1639,7 +1681,10 @@ export default function WorkoutsScreen() {
         exerciseKey={exercise.exercise_key}
         bodyWeightKg={bodyWeightKg}
         pulleyLabel={
-          pulleys[exercise.exercise_key]?.find((p) => p.id === exercise.pulley_id)?.name ?? null
+          exercise.pulley_id
+            ? (pulleys[exercise.exercise_key]?.find((p) => p.id === exercise.pulley_id)?.name ??
+              t('pulley.archived'))
+            : null
         }
         onPulley={
           pulleys[exercise.exercise_key] ? () => setPulleySheetFor(exercise.id) : undefined
@@ -2022,9 +2067,15 @@ export default function WorkoutsScreen() {
       {pulleyOccurrence ? (
         <PulleySheet
           pulleys={pulleys[pulleyOccurrence.exercise_key] ?? []}
+          bests={pulleyBests[pulleyOccurrence.exercise_key] ?? {}}
           selectedId={pulleyOccurrence.pulley_id ?? null}
           onPick={(id) => void pickPulley(id)}
           onAdd={(pulley) => void addPulley(pulley)}
+          onRename={(id, name) => void managePulley((db) => renamePulley(db, id, name))}
+          onSetDifficulty={(id, difficulty) =>
+            void managePulley((db) => setPulleyDifficulty(db, id, difficulty))
+          }
+          onArchive={(pulley) => void archivePulleyFromSheet(pulley)}
           onClose={() => setPulleySheetFor(null)}
         />
       ) : null}

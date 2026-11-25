@@ -423,6 +423,13 @@ export const en = {
     hard: 'Hard',
     noDifficulty: 'Not set',
     add: 'Add and choose',
+    best: 'Best: {{value}}',
+    noBest: 'No sets yet',
+    manage: 'Manage {{name}}',
+    rename: 'Rename',
+    archive: 'Archive',
+    archiveConfirm: 'Archive "{{name}}"? It stops being offered; its history stays.',
+    archived: 'Archived pulley',
   },
   coach: {
     title: 'AI coach',

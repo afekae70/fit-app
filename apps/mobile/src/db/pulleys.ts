@@ -76,3 +76,87 @@ export async function listActivePulleys(
     [userId, exerciseKey],
   );
 }
+
+/** Change one column of a pulley and hand the row back. `column` is never user input. */
+async function updatePulley(
+  db: SqlExecutor,
+  pulleyId: string,
+  column: 'name' | 'difficulty' | 'deleted_at',
+  value: string | null,
+  now: string,
+): Promise<PulleyRow> {
+  await db.run(`UPDATE exercise_pulleys SET ${column} = ?, updated_at = ? WHERE id = ?`, [
+    value,
+    now,
+    pulleyId,
+  ]);
+  return (await db.get<PulleyRow>(`SELECT * FROM exercise_pulleys WHERE id = ?`, [pulleyId]))!;
+}
+
+/** Relabel a pulley. Its id, and so every set already logged on it, stays. */
+export function renamePulley(
+  db: SqlExecutor,
+  pulleyId: string,
+  name: string,
+  clock: Clock = defaultClock,
+): Promise<PulleyRow> {
+  return updatePulley(db, pulleyId, 'name', name, clock());
+}
+
+/** Set a pulley's difficulty label, or clear it with null. */
+export function setPulleyDifficulty(
+  db: SqlExecutor,
+  pulleyId: string,
+  difficulty: PulleyDifficulty | null,
+  clock: Clock = defaultClock,
+): Promise<PulleyRow> {
+  return updatePulley(db, pulleyId, 'difficulty', difficulty, clock());
+}
+
+/**
+ * Stop offering a pulley. A soft delete: the row stays, so occurrences already on it keep
+ * their pulley_id and their history.
+ */
+export async function archivePulley(
+  db: SqlExecutor,
+  pulleyId: string,
+  clock: Clock = defaultClock,
+): Promise<PulleyRow> {
+  const now = clock();
+  return updatePulley(db, pulleyId, 'deleted_at', now, now);
+}
+
+/**
+ * The best working set ever logged on each of an exercise's pulleys, keyed by pulley id: the
+ * heaviest, reps breaking a tie, warm-ups left out — `getPreviousBest`'s rule, per pulley.
+ * Untagged sets and pulleys with nothing logged have no entry. Shown side by side as they are,
+ * never converted between pulleys.
+ */
+export async function bestSetPerPulley(
+  db: SqlExecutor,
+  userId: string,
+  exerciseKey: string,
+): Promise<Record<string, { weight_kg: number; reps: number }>> {
+  const rows = await db.all<{ pulley_id: string; weight_kg: number; reps: number }>(
+    `SELECT pulley_id, weight_kg, reps FROM (
+       SELECT se.pulley_id, s.weight_kg, s.reps,
+              ROW_NUMBER() OVER (
+                PARTITION BY se.pulley_id ORDER BY s.weight_kg DESC, s.reps DESC
+              ) AS rank
+         FROM sets s
+         JOIN session_exercises se ON se.id = s.session_exercise_id AND se.deleted_at IS NULL
+         JOIN workout_sessions ws  ON ws.id = se.session_id AND ws.deleted_at IS NULL
+        WHERE ws.user_id = ?
+          AND se.exercise_key = ?
+          AND se.pulley_id IS NOT NULL
+          AND s.is_warmup = 0
+          AND s.deleted_at IS NULL
+          AND s.weight_kg IS NOT NULL
+          AND s.reps IS NOT NULL
+     ) WHERE rank = 1`,
+    [userId, exerciseKey],
+  );
+  return Object.fromEntries(
+    rows.map((row) => [row.pulley_id, { weight_kg: row.weight_kg, reps: row.reps }]),
+  );
+}

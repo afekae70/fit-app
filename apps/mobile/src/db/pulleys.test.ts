@@ -5,7 +5,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { SqlExecutor } from './executor.js';
-import { assignPulleyToOccurrence, createPulley, listActivePulleys } from './pulleys.js';
+import {
+  archivePulley,
+  assignPulleyToOccurrence,
+  bestSetPerPulley,
+  createPulley,
+  listActivePulleys,
+  renamePulley,
+  setPulleyDifficulty,
+} from './pulleys.js';
 import { createTestExecutor } from './testUtils.js';
 import { getSessionType } from './sessionType.js';
 import {
@@ -247,5 +255,98 @@ describe('a pulley stays with the exercise it was picked for', () => {
 
     const repeated = (await repeatSession(db, USER, newId, sessionId, clock))!;
     expect((await listSessionExercises(db, repeated))[0]!.pulley_id).toBeNull();
+  });
+});
+
+describe('managing a pulley', () => {
+  const LATER = '2026-12-01T09:00:00.000Z';
+
+  it('is renamed in place, keeping its id and the occurrences tagged with it', async () => {
+    const pulley = await createPulley(db, USER, newId, 'Cable Fly', { name: 'Old' }, clock);
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await assignPulleyToOccurrence(db, exerciseId, pulley.id);
+
+    const renamed = await renamePulley(db, pulley.id, 'New', () => LATER);
+    expect(renamed).toMatchObject({ id: pulley.id, name: 'New', updated_at: LATER });
+    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual(['New']);
+    expect((await listSessionExercises(db, sessionId))[0]!.pulley_id).toBe(pulley.id);
+  });
+});
+
+describe('setting a pulley’s difficulty', () => {
+  it('sets, changes and clears it', async () => {
+    const pulley = await createPulley(db, USER, newId, 'Cable Fly', { name: 'A' }, clock);
+    expect((await setPulleyDifficulty(db, pulley.id, 'easy', clock)).difficulty).toBe('easy');
+    expect((await setPulleyDifficulty(db, pulley.id, 'hard', clock)).difficulty).toBe('hard');
+    expect((await setPulleyDifficulty(db, pulley.id, null, clock)).difficulty).toBeNull();
+  });
+});
+
+describe('archiving a pulley', () => {
+  it('stops offering it but keeps the row and the history tagged with it', async () => {
+    const gone = await createPulley(db, USER, newId, 'Cable Fly', { name: 'Gone' }, clock);
+    await createPulley(db, USER, newId, 'Cable Fly', { name: 'Kept' }, clock);
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await assignPulleyToOccurrence(db, exerciseId, gone.id);
+    await addSet(db, newId, exerciseId, { weightKg: 20, reps: 10 }, clock);
+    await finishSession(db, USER, sessionId, {}, clock);
+
+    const archived = await archivePulley(db, gone.id, () => '2026-12-01T09:00:00.000Z');
+    expect(archived).toMatchObject({
+      id: gone.id,
+      name: 'Gone',
+      deleted_at: '2026-12-01T09:00:00.000Z',
+    });
+    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual(['Kept']);
+    expect((await listSessionExercises(db, sessionId))[0]!.pulley_id).toBe(gone.id);
+    expect(
+      (await getPreviousSessionSets(db, USER, 'Cable Fly', undefined, null, gone.id)).map(
+        (set) => set.weight_kg,
+      ),
+    ).toEqual([20]);
+  });
+});
+
+describe('the best set on each pulley', () => {
+  /** One finished workout: a Cable Fly card per entry of `[pulleyId, sets]`, set = `[kg, reps, warm-up?]`. */
+  async function trained(...cards: [string | null, [number, number, boolean?][]][]) {
+    const sessionId = await startSession(db, USER, newId, {}, clock);
+    for (const [pulleyId, sets] of cards) {
+      const exerciseId = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+      await assignPulleyToOccurrence(db, exerciseId, pulleyId);
+      for (const [weightKg, reps, isWarmup] of sets) {
+        await addSet(db, newId, exerciseId, { weightKg, reps, isWarmup }, clock);
+      }
+    }
+    await finishSession(db, USER, sessionId, {}, clock);
+  }
+
+  it('is the heaviest working set per pulley, reps breaking a tie, warm-ups ignored', async () => {
+    const a = await createPulley(db, USER, newId, 'Cable Fly', { name: 'A' }, clock);
+    const b = await createPulley(db, USER, newId, 'Cable Fly', { name: 'B' }, clock);
+    await createPulley(db, USER, newId, 'Cable Fly', { name: 'Never used' }, clock);
+    await trained([a.id, [[60, 5, true], [30, 8], [30, 10]]], [b.id, [[15, 12]]]);
+    await trained([a.id, [[25, 15]]], [null, [[99, 1]]]);
+
+    expect(await bestSetPerPulley(db, USER, 'Cable Fly')).toEqual({
+      [a.id]: { weight_kg: 30, reps: 10 },
+      [b.id]: { weight_kg: 15, reps: 12 },
+    });
+  });
+
+  it('counts only this user and this exercise', async () => {
+    const a = await createPulley(db, USER, newId, 'Cable Fly', { name: 'A' }, clock);
+    await trained([a.id, [[20, 10]]]);
+    const sessionId = await startSession(db, 'user-2', newId, {}, clock);
+    const other = await addExerciseToSession(db, newId, sessionId, 'Cable Fly', clock);
+    await assignPulleyToOccurrence(db, other, a.id);
+    await addSet(db, newId, other, { weightKg: 80, reps: 10 }, clock);
+
+    expect(await bestSetPerPulley(db, USER, 'Cable Fly')).toEqual({
+      [a.id]: { weight_kg: 20, reps: 10 },
+    });
+    expect(await bestSetPerPulley(db, USER, 'Lat Pulldown')).toEqual({});
   });
 });
