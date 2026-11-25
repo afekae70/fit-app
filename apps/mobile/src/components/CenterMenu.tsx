@@ -32,13 +32,11 @@ import { Pressable } from './Pressable.js';
 import { useReduceMotion } from './motion.js';
 import { useCurrentUserId } from '../auth/CurrentUserProvider.js';
 import { getTodayWorkout } from '../db/home.js';
-import { startSessionFromPlanDay } from '../db/plans.js';
-import { getExecutor, newId } from '../db/provider.js';
-import { getActiveSession } from '../db/workouts.js';
+import { getExecutor } from '../db/provider.js';
 import { hapticLight } from '../haptics.js';
 import { useTheme } from '../ThemeProvider.js';
 import { radius, shadow, type ColorPalette } from '../theme.js';
-import { resolveStartWorkout } from '../workout/startWorkout.js';
+import { startWorkoutFromState } from '../workout/startWorkout.effect.js';
 
 const BTN = 56;
 
@@ -80,19 +78,12 @@ export function CenterMenu({
     run(next ? 1 : 0);
   };
 
-  /** Mirrors the Today screen's startWorkout: resolve, create only for a plan day, then navigate. */
   const startWorkout = () => {
     close();
     void (async () => {
       const db = await getExecutor();
-      const action = resolveStartWorkout({
-        hasActiveSession: !!(await getActiveSession(db, userId)),
-        planDayId: (await getTodayWorkout(db, userId))?.planDayId,
-      });
-      if (action.kind === 'start-plan-day') {
-        await startSessionFromPlanDay(db, userId, newId, action.planDayId);
-      }
-      router.push('/(tabs)/workouts');
+      const planDayId = (await getTodayWorkout(db, userId))?.planDayId;
+      await startWorkoutFromState(db, userId, planDayId);
     })();
   };
 

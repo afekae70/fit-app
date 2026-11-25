@@ -60,11 +60,10 @@ import {
   monthWeeks,
   type MonthWeeks,
 } from '../../src/db/home.js';
-import { startSessionFromPlanDay } from '../../src/db/plans.js';
-import { getExecutor, newId } from '../../src/db/provider.js';
+import { getExecutor } from '../../src/db/provider.js';
 import { localDate } from '../../src/db/schedule.js';
-import { getActiveSession, getWorkoutStreak } from '../../src/db/workouts.js';
-import { resolveStartWorkout } from '../../src/workout/startWorkout.js';
+import { getWorkoutStreak } from '../../src/db/workouts.js';
+import { startWorkoutFromState } from '../../src/workout/startWorkout.effect.js';
 import { syncWorkoutReminders } from '../../src/reminders/sync.js';
 import { hapticLight } from '../../src/haptics.js';
 import { useTheme } from '../../src/ThemeProvider.js';
@@ -214,17 +213,9 @@ export default function TodayScreen() {
    */
   const startWorkout = useCallback(() => {
     void hapticLight();
+    // Reuse the workout already loaded for this screen rather than reading it again.
     void (async () => {
-      const db = await getExecutor();
-      const action = resolveStartWorkout({
-        hasActiveSession: !!(await getActiveSession(db, userId)),
-        planDayId: data?.workout?.planDayId,
-      });
-
-      if (action.kind === 'start-plan-day') {
-        await startSessionFromPlanDay(db, userId, newId, action.planDayId);
-      }
-      router.push('/(tabs)/workouts');
+      await startWorkoutFromState(await getExecutor(), userId, data?.workout?.planDayId);
     })();
   }, [userId, data]);
 

@@ -63,11 +63,14 @@ export default function ProgressScreen() {
   const reduceMotion = useReduceMotion();
   const { onScroll: onTabBarScroll } = useTabBarScroll();
   const scrollY = useRef(new Animated.Value(0)).current;
-  // Backdrop absent at the top, fading in once content scrolls under the pinned title. Reduced
-  // motion skips the fade and keeps it at a fixed visible state. Opacity only → native-driver safe.
-  const backdropOpacity = reduceMotion
-    ? 1
-    : scrollY.interpolate({ inputRange: [0, 24], outputRange: [0, 1], extrapolate: 'clamp' });
+  // Backdrop absent at the top, appearing once content scrolls under the pinned title. Reduced
+  // motion keeps it absent at the top too — it just snaps on at the first pixel of scroll instead
+  // of fading over 24px. Opacity only → native-driver safe.
+  const backdropOpacity = scrollY.interpolate({
+    inputRange: [0, reduceMotion ? 1 : 24],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
 
   const [weekly, setWeekly] = useState<WeeklySets[]>([]);
   const [heat, setHeat] = useState<TrainingDay[]>([]);
