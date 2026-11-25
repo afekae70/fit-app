@@ -143,8 +143,16 @@ export default function SessionDetailScreen() {
 
     const nextPrevious: Record<string, PreviousSet[] | null> = {};
     for (const exercise of detail.exercises) {
-      const sets = await getPreviousSessionSets(db, userId, exercise.exercise_key, id);
-      nextPrevious[exercise.exercise_key] = sets.length > 0 ? sets : null;
+      const sets = await getPreviousSessionSets(
+        db,
+        userId,
+        exercise.exercise_key,
+        id,
+        undefined,
+        exercise.pulley_id ?? null,
+      );
+      // By occurrence: two cards of one exercise can be on different pulleys.
+      nextPrevious[exercise.id] = sets.length > 0 ? sets : null;
     }
     setPrevious(nextPrevious);
     setReview(
@@ -653,7 +661,7 @@ export default function SessionDetailScreen() {
                   key={exercise.id}
                   exercise={seed}
                   sets={exercise.sets}
-                  previousSets={previous[exercise.exercise_key] ?? null}
+                  previousSets={previous[exercise.id] ?? null}
                   onAddSet={() => addSetTo(exercise.id)}
                   onRemoveSet={deleteSet}
                   onSetOptions={openSetOptions}

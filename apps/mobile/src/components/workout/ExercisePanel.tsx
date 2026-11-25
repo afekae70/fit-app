@@ -33,6 +33,7 @@ import type { MeasureRow } from '../../workout/revealRow.js';
 import { CardioSession } from './CardioSession.js';
 import { SetRow } from './SetRow.js';
 import {
+  AnchorSimple,
   ChatCircleText,
   DotsSixVertical,
   DotsThree,
@@ -186,6 +187,12 @@ export interface ExercisePanelProps {
    * stronger at this", and because a name is a large target that competes with nothing.
    */
   onOpenRecord?: () => void;
+  /**
+   * Which pulley this occurrence is on, and how to change it. Offered only on cable exercises
+   * (the caller decides); a null label shows the inviting "choose pulley" state.
+   */
+  pulleyLabel?: string | null;
+  onPulley?: () => void;
 }
 
 export function ExercisePanel({
@@ -223,6 +230,8 @@ export function ExercisePanel({
   bodyWeightKg = null,
   onEditValue,
   onOpenRecord,
+  pulleyLabel = null,
+  onPulley,
 }: ExercisePanelProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -299,6 +308,13 @@ export function ExercisePanel({
           {/* The things one does to an exercise mid-workout, each a named button rather than an
               entry in a menu — the menu keeps only what is rarely needed. */}
           <View style={s.chips}>
+            {onPulley ? (
+              <Chip
+                icon={AnchorSimple}
+                label={pulleyLabel ?? t('pulley.choose')}
+                onPress={onPulley}
+              />
+            ) : null}
             {onSwap ? <Chip icon={Swap} label={t('workout.swapShort')} onPress={onSwap} /> : null}
             {onShowMuscles ? (
               <Chip icon={Target} label={t('workout.musclesShort')} onPress={onShowMuscles} />
@@ -329,6 +345,15 @@ export function ExercisePanel({
               // to load, when in fact this is simply the first time.
               <Text style={s.previous}>{t('workout.firstTime')}</Text>
             )}
+            {onPulley ? (
+              <View style={s.pulleyRow}>
+                <Chip
+                  icon={AnchorSimple}
+                  label={pulleyLabel ?? t('pulley.choose')}
+                  onPress={onPulley}
+                />
+              </View>
+            ) : null}
           </View>
           {targetLabel ? (
             <View style={s.targetPill}>
@@ -667,6 +692,7 @@ const createStyles = (colors: ColorPalette) =>
     visualThumb: ViewStyle;
     header: ViewStyle;
     headerText: ViewStyle;
+    pulleyRow: ViewStyle;
     name: TextStyle;
     previous: TextStyle;
     targetPill: ViewStyle;
@@ -738,6 +764,8 @@ const createStyles = (colors: ColorPalette) =>
       gap: 10,
     },
     headerText: { flex: 1, gap: 3 },
+    // A row, so the chip keeps its own width instead of stretching across the header.
+    pulleyRow: { flexDirection: 'row', marginTop: 4 },
     name: { color: colors.text, fontSize: 16, fontWeight: '500', textAlign: 'auto' },
     previous: { color: colors.textMuted, fontSize: 12, textAlign: 'auto' },
     targetPill: {
