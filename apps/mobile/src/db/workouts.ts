@@ -33,6 +33,8 @@ export interface SessionExerciseRow {
   notes: string | null;
   /** 1 when this exercise runs straight into the next one with no rest between them. */
   superset_with_next: number;
+  /** The pulley (exercise_pulleys) this occurrence was done on, null for none. */
+  pulley_id?: string | null;
 }
 
 export interface SetRow {

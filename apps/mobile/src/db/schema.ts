@@ -26,7 +26,7 @@
  * TEXT (lexicographically sortable, which is what the history queries rely on).
  */
 
-export const SCHEMA_VERSION = 26;
+export const SCHEMA_VERSION = 27;
 
 /**
  * Incremental migrations, keyed by the version they upgrade TO.
@@ -556,6 +556,32 @@ CREATE INDEX IF NOT EXISTS locations_user_idx ON locations (user_id);
   26: `
     ALTER TABLE workout_sessions ADD COLUMN satisfaction INTEGER;
   `,
+
+  /*
+   * 27 — pulleys for cable exercises (docs/specs/pulley-tracking.md).
+   *
+   * A pulley is a named cable machine the person defines per exercise, so the numbers on one
+   * machine are only ever compared with the same machine. NULL pulley_id is "no pulley", which
+   * every exercise before today is. This phone only for now, like satisfaction in 26: neither
+   * the table nor the column is in sync/tables.ts, so no server migration is needed.
+   */
+  27: `
+    CREATE TABLE IF NOT EXISTS exercise_pulleys (
+      id           TEXT PRIMARY KEY NOT NULL,
+      user_id      TEXT NOT NULL,
+      exercise_key TEXT NOT NULL,
+      name         TEXT NOT NULL,
+      difficulty   TEXT CHECK (difficulty IN ('easy', 'medium', 'hard')),
+      order_index  INTEGER NOT NULL,
+      created_at   TEXT NOT NULL,
+      updated_at   TEXT,
+      deleted_at   TEXT,
+      remote_updated_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS exercise_pulleys_user_exercise_idx
+      ON exercise_pulleys (user_id, exercise_key);
+    ALTER TABLE session_exercises ADD COLUMN pulley_id TEXT;
+  `,
 };
 
 export const CREATE_SCHEMA_SQL = `
@@ -697,6 +723,9 @@ CREATE TABLE IF NOT EXISTS session_exercises (
   updated_at    TEXT,
   deleted_at    TEXT,
   remote_updated_at TEXT,
+  -- The pulley this occurrence was done on (exercise_pulleys), NULL for none. Not indexed
+  -- here: an index on a column only migration 27 adds would brick upgraded phones.
+  pulley_id     TEXT,
   UNIQUE (session_id, order_index)
 );
 
@@ -892,6 +921,23 @@ CREATE TABLE IF NOT EXISTS saved_meals (
 
 CREATE INDEX IF NOT EXISTS saved_meals_user_idx
   ON saved_meals (user_id);
+
+-- Named cable machines per exercise (migration 27). Kept on this phone, not synced.
+CREATE TABLE IF NOT EXISTS exercise_pulleys (
+  id           TEXT PRIMARY KEY NOT NULL,
+  user_id      TEXT NOT NULL,
+  exercise_key TEXT NOT NULL,
+  name         TEXT NOT NULL,
+  difficulty   TEXT CHECK (difficulty IN ('easy', 'medium', 'hard')),
+  order_index  INTEGER NOT NULL,
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT,
+  deleted_at   TEXT,
+  remote_updated_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS exercise_pulleys_user_exercise_idx
+  ON exercise_pulleys (user_id, exercise_key);
 
 CREATE TABLE IF NOT EXISTS progress_photos (
   id          TEXT PRIMARY KEY NOT NULL,
