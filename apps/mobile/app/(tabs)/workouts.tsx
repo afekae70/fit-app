@@ -79,6 +79,7 @@ import {
 } from '../../src/workout/derived.js';
 import { Banner, EmptyState, SkeletonScreen } from '../../src/components/ui.js';
 import { WorkoutHome } from '../../src/components/WorkoutHome.js';
+import { useTabBarScroll } from '../../src/components/TabBarScroll.js';
 import {
   DEFAULT_HISTORY_PERIOD,
   periodStart,
@@ -177,6 +178,7 @@ export default function WorkoutsScreen() {
   }>();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { onScroll: onTabBarScroll } = useTabBarScroll();
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   // Tell the tab swipe a workout is open, so sideways belongs to the exercises until it ends.
@@ -1458,6 +1460,7 @@ export default function WorkoutsScreen() {
           }}
           refreshing={homeRefreshing}
           onRefresh={handleHomeRefresh}
+          onScroll={onTabBarScroll}
         />
       </>
     );

@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCurrentUserId } from '../../src/auth/CurrentUserProvider.js';
 import { useReduceMotion } from '../../src/components/motion.js';
+import { useTabBarScroll } from '../../src/components/TabBarScroll.js';
 import { Card, Hint, ScreenHeader, SectionTitle, SkeletonScreen } from '../../src/components/ui.js';
 import { MonthlyReviewCard } from '../../src/components/MonthlyReviewCard.js';
 import { WeekSummaryLink } from '../../src/components/WeekSummaryLink.js';
@@ -60,6 +61,7 @@ export default function ProgressScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const reduceMotion = useReduceMotion();
+  const { onScroll: onTabBarScroll } = useTabBarScroll();
   const scrollY = useRef(new Animated.Value(0)).current;
   // Backdrop absent at the top, fading in once content scrolls under the pinned title. Reduced
   // motion skips the fade and keeps it at a fixed visible state. Opacity only → native-driver safe.
@@ -144,6 +146,9 @@ export default function ProgressScreen() {
       scrollEventThrottle={16}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
         useNativeDriver: true,
+        // Feed the same event to the bar's hide-on-scroll; the sticky-header backdrop still rides
+        // `scrollY` untouched.
+        listener: onTabBarScroll,
       })}
       refreshControl={
         <RefreshControl

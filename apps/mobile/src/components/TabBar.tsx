@@ -49,6 +49,7 @@ import { BlurView } from 'expo-blur';
 import { Barbell, CalendarBlank, ChartBar, House, type Icon } from 'phosphor-react-native';
 
 import { CenterMenu } from './CenterMenu.js';
+import { useTabBarScroll } from './TabBarScroll.js';
 import { hapticLight } from '../haptics.js';
 import { useTheme } from '../ThemeProvider.js';
 import { radius, shadow, type ColorPalette } from '../theme.js';
@@ -70,9 +71,19 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const barBottom = Math.max(insets.bottom, 10);
 
+  // The whole bar — tabs and the raised "+" together — slides off as one. It translates down far
+  // enough to clear the button that overhangs its top edge; the scrim inside CenterMenu is left
+  // where it is, full-screen. Transform only, native-driven, so it never mixes drivers on a node.
+  const { hidden } = useTabBarScroll();
+  const translateY = hidden.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, barBottom + BAR_HEIGHT + 40],
+  });
+
   return (
     <>
-    <View style={[s.bar, { bottom: barBottom, height: BAR_HEIGHT }]}>
+    <Animated.View
+      style={[s.bar, { bottom: barBottom, height: BAR_HEIGHT, transform: [{ translateY }] }]}>
       {/* The glass itself, clipped to the slab's own corners. */}
       <BlurView
         intensity={scheme === 'dark' ? 60 : 48}
@@ -118,10 +129,12 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           </Pressable>
         );
       })}
-    </View>
+    </Animated.View>
     {/* The "+" launcher, its speed-dial and the scrim mount here, as a sibling of the bar, so the
-        scrim can fill the whole screen (the bar's own slab clips to its corners). */}
-    <CenterMenu barBottom={barBottom} barHeight={BAR_HEIGHT} />
+        scrim can fill the whole screen (the bar's own slab clips to its corners). The launcher
+        takes the same translate as the bar so the "+" hides and returns with it; the scrim does
+        not. */}
+    <CenterMenu barBottom={barBottom} barHeight={BAR_HEIGHT} translateY={translateY} />
     </>
   );
 }

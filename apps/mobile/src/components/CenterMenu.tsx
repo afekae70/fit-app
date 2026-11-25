@@ -24,7 +24,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Animated, StyleSheet, type ViewStyle } from 'react-native';
 import { router } from 'expo-router';
 import { Barbell, ForkKnife, Plus, Scales, type Icon } from 'phosphor-react-native';
 
@@ -42,7 +42,16 @@ import { resolveStartWorkout } from '../workout/startWorkout.js';
 
 const BTN = 56;
 
-export function CenterMenu({ barBottom, barHeight }: { barBottom: number; barHeight: number }) {
+export function CenterMenu({
+  barBottom,
+  barHeight,
+  translateY,
+}: {
+  barBottom: number;
+  barHeight: number;
+  /** The bar's hide-on-scroll translate, so the launcher slides off with it. */
+  translateY?: Animated.AnimatedInterpolation<number>;
+}) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const userId = useCurrentUserId();
@@ -116,9 +125,13 @@ export function CenterMenu({ barBottom, barHeight }: { barBottom: number; barHei
       </Animated.View>
 
       {/* The launcher column: speed-dial items above, the "+" at the bottom, overlapping the bar's
-          top edge. box-none so empty space passes touches through to the scrim/bar below. */}
-      <View
-        style={[s.dock, { bottom: barBottom + barHeight - BTN / 2 }]}
+          top edge. box-none so empty space passes touches through to the scrim/bar below. Takes
+          the bar's translate so the "+" hides and returns as part of the same unit. */}
+      <Animated.View
+        style={[
+          s.dock,
+          { bottom: barBottom + barHeight - BTN / 2, transform: translateY ? [{ translateY }] : [] },
+        ]}
         pointerEvents="box-none"
       >
         {actions.map((a, i) => (
@@ -136,7 +149,7 @@ export function CenterMenu({ barBottom, barHeight }: { barBottom: number; barHei
             <Plus size={28} color={colors.bg} weight="bold" />
           </Animated.View>
         </Pressable>
-      </View>
+      </Animated.View>
     </>
   );
 }

@@ -42,6 +42,7 @@ import { KeyboardSafe } from '../../src/components/KeyboardSafe.js';
 import { FadeSlideIn } from '../../src/components/motion.js';
 import { Skeleton } from '../../src/components/ui.js';
 import { useFieldAboveKeyboard } from '../../src/components/useFieldAboveKeyboard.js';
+import { useTabBarScroll } from '../../src/components/TabBarScroll.js';
 import { WaterCard } from '../../src/components/WaterCard.js';
 import {
   getHomeNutrition,
@@ -95,6 +96,15 @@ export default function TodayScreen() {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { scrollRef, onScroll } = useFieldAboveKeyboard();
+  const { onScroll: onTabBarScroll } = useTabBarScroll();
+  // Both want the scroll event: the keyboard helper tracks the offset, the bar hides on it.
+  const onScrollCombined = useCallback(
+    (event: Parameters<typeof onScroll>[0]) => {
+      onScroll(event);
+      onTabBarScroll(event);
+    },
+    [onScroll, onTabBarScroll],
+  );
   const userId = useCurrentUserId();
   const { session } = useAuth();
   // The reader's own name and face at the top of their own screen — the picture from the profile
@@ -225,7 +235,7 @@ export default function TodayScreen() {
     <KeyboardSafe>
       <ScrollView
         ref={scrollRef}
-        onScroll={onScroll}
+        onScroll={onScrollCombined}
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         style={styles.screen}

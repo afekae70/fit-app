@@ -18,6 +18,8 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
@@ -50,6 +52,8 @@ export interface WorkoutHomeProps {
   contentPadding: { paddingTop: number; paddingBottom: number };
   refreshing: boolean;
   onRefresh: () => void;
+  /** Feeds the bottom bar's hide-on-scroll; see TabBarScroll. */
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }
 
 function Chip({ label, styles }: { label: string; styles: ReturnType<typeof createStyles> }) {
@@ -100,6 +104,7 @@ export function WorkoutHome({
   contentPadding,
   refreshing,
   onRefresh,
+  onScroll,
 }: WorkoutHomeProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -110,6 +115,8 @@ export function WorkoutHome({
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, contentPadding]}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
       }
