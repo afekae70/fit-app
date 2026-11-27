@@ -1037,8 +1037,13 @@ export default function WorkoutsScreen() {
     [sessionId, reload, t, confirm],
   );
 
+  /** How the exercise is done, as a sheet over the workout so the session stays behind it. */
+  const openGuide = useCallback((exerciseKey: string) => {
+    router.push({ pathname: '/exercise-guide/[key]', params: { key: exerciseKey } });
+  }, []);
+
   /**
-   * The exercise menu: swap it out, or take it out.
+   * The exercise menu: how it is done, swap it out, or take it out.
    *
    * Both live behind one button because they answer the same question — this exercise is not
    * what is happening — differently. Swapping leads: it is the one that keeps the work, and the
@@ -1056,6 +1061,7 @@ export default function WorkoutsScreen() {
         const choice = await ask({
           title: exerciseLabel,
           actions: [
+            { label: t('workout.howToShort') },
             { label: t('workout.swapExercise') },
             ...(canLink
               ? [{ label: t(linked ? 'workout.unlinkSuperset' : 'workout.linkSuperset') }]
@@ -1064,20 +1070,23 @@ export default function WorkoutsScreen() {
           ],
         });
         if (choice === 0) {
+          const key = exercises[index]?.exercise_key;
+          if (key) openGuide(key);
+        } else if (choice === 1) {
           router.push({
             pathname: '/exercise-picker',
             params: { sessionId, swapExerciseId: sessionExerciseId },
           });
-        } else if (canLink && choice === 1) {
+        } else if (canLink && choice === 2) {
           const db = await getExecutor();
           await setSupersetLink(db, sessionExerciseId, !linked);
           if (sessionId) await reload(sessionId);
-        } else if (choice === (canLink ? 2 : 1)) {
+        } else if (choice === (canLink ? 3 : 2)) {
           dropExercise(sessionExerciseId);
         }
       })();
     },
-    [sessionId, t, dropExercise, ask, exercises, reload],
+    [sessionId, t, dropExercise, ask, exercises, reload, openGuide],
   );
 
   /**
@@ -1839,6 +1848,7 @@ export default function WorkoutsScreen() {
           })
         }
         onShowMuscles={() => showMuscles(seed)}
+        onShowGuide={() => openGuide(exercise.exercise_key)}
         onOpenRecord={() =>
           router.push({
             pathname: '/exercise/[key]',

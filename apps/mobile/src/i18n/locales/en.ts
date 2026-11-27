@@ -306,6 +306,7 @@ export const en = {
     finishShort: 'Finish',
     swapShort: 'Swap',
     musclesShort: 'Muscles',
+    howToShort: 'How to',
     warmupChip: 'Warm-up',
     setShort: 'Set',
     removeLastSet: 'Remove the last set',

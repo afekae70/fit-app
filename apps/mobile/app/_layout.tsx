@@ -100,6 +100,8 @@ function RootLayoutInner() {
               {/* Presented as a sheet so the workout stays visible behind it — picking an
                   exercise is a detour within the session, not a departure from it. */}
               <Stack.Screen name="exercise-picker" options={{ presentation: 'modal' }} />
+              {/* The how-to sheet, opened mid-workout: the same reasoning as the picker. */}
+              <Stack.Screen name="exercise-guide/[key]" options={{ presentation: 'modal' }} />
             </Stack>
           </View>
         </ErrorBoundary>

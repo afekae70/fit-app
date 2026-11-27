@@ -295,6 +295,7 @@ export const he = {
     finishShort: 'סיום',
     swapShort: 'החלף',
     musclesShort: 'שרירים',
+    howToShort: 'איך מבצעים',
     warmupChip: 'חימום',
     setShort: 'סט',
     removeLastSet: 'הסר את הסט האחרון',

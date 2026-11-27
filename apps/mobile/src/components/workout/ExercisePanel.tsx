@@ -38,6 +38,7 @@ import {
   DotsSixVertical,
   DotsThree,
   type Icon,
+  PlayCircle,
   Swap,
   Target,
   TrendUp,
@@ -188,6 +189,11 @@ export interface ExercisePanelProps {
    */
   onOpenRecord?: () => void;
   /**
+   * Show how the exercise is done: the looping demonstration, the steps and the video button.
+   * A chip in focus mode; in the list the card is too small for it and the menu carries it.
+   */
+  onShowGuide?: () => void;
+  /**
    * Which pulley this occurrence is on, and how to change it. Offered only on cable exercises
    * (the caller decides); a null label shows the inviting "choose pulley" state.
    */
@@ -230,6 +236,7 @@ export function ExercisePanel({
   bodyWeightKg = null,
   onEditValue,
   onOpenRecord,
+  onShowGuide,
   pulleyLabel = null,
   onPulley,
 }: ExercisePanelProps) {
@@ -314,6 +321,9 @@ export function ExercisePanel({
                 label={pulleyLabel ?? t('pulley.choose')}
                 onPress={onPulley}
               />
+            ) : null}
+            {onShowGuide ? (
+              <Chip icon={PlayCircle} label={t('workout.howToShort')} onPress={onShowGuide} />
             ) : null}
             {onSwap ? <Chip icon={Swap} label={t('workout.swapShort')} onPress={onSwap} /> : null}
             {onShowMuscles ? (
