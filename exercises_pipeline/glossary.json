@@ -1,0 +1,842 @@
+{
+  "Ab_Roller": {
+    "app_name_en": "Ab Wheel Rollout",
+    "name_he": "גלגל בטן"
+  },
+  "Air_Bike": {
+    "app_name_en": "Bicycle Crunch",
+    "name_he": "אופניים (כפיפות בטן)"
+  },
+  "Alternate_Hammer_Curl": {
+    "app_name_en": "Alternating Hammer Curl",
+    "name_he": "כפיפת פטיש לסירוגין"
+  },
+  "Alternate_Heel_Touchers": {
+    "app_name_en": "Heel Touch",
+    "name_he": "פינגווינים"
+  },
+  "Alternate_Incline_Dumbbell_Curl": {
+    "app_name_en": "Alternating Incline Dumbbell Curl",
+    "name_he": "כפיפת מרפקים בשיפוע לסירוגין"
+  },
+  "Alternating_Renegade_Row": {
+    "app_name_en": "Renegade Row",
+    "name_he": "חתירת רנגייד"
+  },
+  "Arnold_Dumbbell_Press": {
+    "app_name_en": "Arnold Press",
+    "name_he": "לחיצת ארנולד"
+  },
+  "Band_Hip_Adductions": {
+    "app_name_en": "Band Hip Adduction",
+    "name_he": "קירוב ירך עם גומייה"
+  },
+  "Band_Pull_Apart": {
+    "app_name_en": "Band Pull-Apart",
+    "name_he": "פתיחת גומייה"
+  },
+  "Band_Skull_Crusher": {
+    "app_name_en": "Skull Crusher",
+    "name_he": "סקול קראשר"
+  },
+  "Barbell_Bench_Press_-_Medium_Grip": {
+    "app_name_en": "Barbell Bench Press",
+    "name_he": "לחיצת חזה במוט"
+  },
+  "Barbell_Curl": {
+    "app_name_en": "Barbell Curl",
+    "name_he": "כפיפת מרפקים במוט"
+  },
+  "Barbell_Deadlift": {
+    "app_name_en": "Conventional Deadlift",
+    "name_he": "דדליפט קונבנציונלי"
+  },
+  "Barbell_Glute_Bridge": {
+    "app_name_en": "Barbell Glute Bridge",
+    "name_he": "גשר ירכיים עם מוט"
+  },
+  "Barbell_Hip_Thrust": {
+    "app_name_en": "Barbell Hip Thrust",
+    "name_he": "היפ תראסט במוט"
+  },
+  "Barbell_Incline_Bench_Press_-_Medium_Grip": {
+    "app_name_en": "Incline Barbell Bench Press",
+    "name_he": "לחיצת חזה בשיפוע במוט"
+  },
+  "Barbell_Lunge": {
+    "app_name_en": "Barbell Lunge",
+    "name_he": "מספריים עם מוט"
+  },
+  "Barbell_Rear_Delt_Row": {
+    "app_name_en": "Rear Delt Row",
+    "name_he": "חתירה לכתף אחורית במוט"
+  },
+  "Barbell_Shrug": {
+    "app_name_en": "Barbell Shrug",
+    "name_he": "כיווץ כתפיים במוט"
+  },
+  "Barbell_Squat": {
+    "app_name_en": "Back Squat",
+    "name_he": "סקוואט אחורי"
+  },
+  "Barbell_Step_Ups": {
+    "app_name_en": "Barbell Step-Up",
+    "name_he": "עלייה על מדרגה עם מוט"
+  },
+  "Barbell_Walking_Lunge": {
+    "app_name_en": "Walking Lunge",
+    "name_he": "מספריים בהליכה"
+  },
+  "Bench_Dips": {
+    "app_name_en": "Bench Dip",
+    "name_he": "מקבילים על ספסל"
+  },
+  "Bent_Over_Barbell_Row": {
+    "app_name_en": "Barbell Row",
+    "name_he": "חתירה במוט"
+  },
+  "Bent_Over_Two-Dumbbell_Row": {
+    "app_name_en": "Bent-Over Dumbbell Row",
+    "name_he": "חתירה בהטיה עם משקולות"
+  },
+  "Bicycling_Stationary": {
+    "app_name_en": "Stationary Bike",
+    "name_he": "אופני כושר"
+  },
+  "Bodyweight_Squat": {
+    "app_name_en": "Bodyweight Squat",
+    "name_he": "סקוואט משקל גוף"
+  },
+  "Cable_Crossover": {
+    "app_name_en": "Cable Crossover",
+    "name_he": "קרוס אובר בכבלים"
+  },
+  "Cable_Crunch": {
+    "app_name_en": "Cable Crunch",
+    "name_he": "כפיפת בטן בכבל"
+  },
+  "Cable_Hammer_Curls_-_Rope_Attachment": {
+    "app_name_en": "Rope Hammer Curl",
+    "name_he": "כפיפת פטיש בחבל"
+  },
+  "Cable_Hip_Adduction": {
+    "app_name_en": "Cable Hip Adduction",
+    "name_he": "קירוב ירך בפולי"
+  },
+  "Cable_One_Arm_Tricep_Extension": {
+    "app_name_en": "Single-Arm Cable Pushdown",
+    "name_he": "פשיטת מרפקים בכבל יד יד"
+  },
+  "Cable_Preacher_Curl": {
+    "app_name_en": "Cable Preacher Curl",
+    "name_he": "כפיפת מרפקים בכיסא כומר בכבל"
+  },
+  "Cable_Rear_Delt_Fly": {
+    "app_name_en": "Cable Rear Delt Fly",
+    "name_he": "פרפר אחורי בכבל"
+  },
+  "Cable_Rope_Overhead_Triceps_Extension": {
+    "app_name_en": "Overhead Cable Extension",
+    "name_he": "פשיטת מרפקים מעל הראש בפולי"
+  },
+  "Cable_Rope_Rear-Delt_Rows": {
+    "app_name_en": "Cable Rear Delt Row",
+    "name_he": "חתירה לכתף אחורית בכבל"
+  },
+  "Cable_Seated_Lateral_Raise": {
+    "app_name_en": "Cable Lateral Raise",
+    "name_he": "הרחקת כתפיים בכבל"
+  },
+  "Cable_Shrugs": {
+    "app_name_en": "Cable Shrug",
+    "name_he": "כיווץ כתפיים בכבל"
+  },
+  "Cable_Wrist_Curl": {
+    "app_name_en": "Wrist Curl",
+    "name_he": "כפיפת שורש כף יד"
+  },
+  "Calf_Press": {
+    "app_name_en": "Calf Press",
+    "name_he": "לחיצת תאומים"
+  },
+  "Calf_Press_On_The_Leg_Press_Machine": {
+    "app_name_en": "Calf Raise on Leg Press",
+    "name_he": "הרמת עקבים במכונת לחיצת רגליים"
+  },
+  "Chin-Up": {
+    "app_name_en": "Chin-Up",
+    "name_he": "מתח אחיזה תחתונה"
+  },
+  "Close-Grip_Barbell_Bench_Press": {
+    "app_name_en": "Close-Grip Bench Press",
+    "name_he": "לחיצת חזה באחיזה צרה"
+  },
+  "Close-Grip_Front_Lat_Pulldown": {
+    "app_name_en": "Close-Grip Lat Pulldown",
+    "name_he": "פול דאון עליון באחיזה צרה"
+  },
+  "Close-Grip_Standing_Barbell_Curl": {
+    "app_name_en": "Close-Grip Barbell Curl",
+    "name_he": "כפיפת מרפקים באחיזה צרה"
+  },
+  "Concentration_Curls": {
+    "app_name_en": "Concentration Curl",
+    "name_he": "כפיפת ריכוז"
+  },
+  "Cross_Body_Hammer_Curl": {
+    "app_name_en": "Cross-Body Hammer Curl",
+    "name_he": "כפיפת פטיש חוצה גוף"
+  },
+  "Crunches": {
+    "app_name_en": "Crunch",
+    "name_he": "כפיפות בטן"
+  },
+  "Dead_Bug": {
+    "app_name_en": "Dead Bug",
+    "name_he": "חיפושית מתה"
+  },
+  "Decline_Barbell_Bench_Press": {
+    "app_name_en": "Decline Barbell Bench Press",
+    "name_he": "לחיצת חזה בשיפוע שלילי"
+  },
+  "Decline_Crunch": {
+    "app_name_en": "Decline Crunch",
+    "name_he": "כפיפות בטן בספסל שיפוע"
+  },
+  "Decline_Push-Up": {
+    "app_name_en": "Decline Push-up",
+    "name_he": "שכיבות סמיכה בשיפוע"
+  },
+  "Donkey_Calf_Raises": {
+    "app_name_en": "Donkey Calf Raise",
+    "name_he": "הרמת עקבים בהטיה"
+  },
+  "Drag_Curl": {
+    "app_name_en": "Drag Curl",
+    "name_he": "כפיפת גרירה"
+  },
+  "Dumbbell_Alternate_Bicep_Curl": {
+    "app_name_en": "Alternating Dumbbell Curl",
+    "name_he": "כפיפת מרפקים לסירוגין"
+  },
+  "Dumbbell_Bench_Press": {
+    "app_name_en": "Dumbbell Bench Press",
+    "name_he": "לחיצת חזה במשקולות"
+  },
+  "Dumbbell_Bicep_Curl": {
+    "app_name_en": "Dumbbell Curl",
+    "name_he": "כפיפת מרפקים במשקולות"
+  },
+  "Dumbbell_Lunges": {
+    "app_name_en": "Dumbbell Lunge",
+    "name_he": "מספריים עם משקולות"
+  },
+  "Dumbbell_One-Arm_Shoulder_Press": {
+    "app_name_en": "Single-Arm Dumbbell Shoulder Press",
+    "name_he": "לחיצת כתפיים עם דמבל יד יד"
+  },
+  "Dumbbell_One-Arm_Upright_Row": {
+    "app_name_en": "Single-Arm Dumbbell Upright Row",
+    "name_he": "חתירה זקופה עם דמבל יד יד"
+  },
+  "Dumbbell_Shoulder_Press": {
+    "app_name_en": "Seated Dumbbell Shoulder Press",
+    "name_he": "לחיצת כתפיים בישיבה"
+  },
+  "Dumbbell_Shrug": {
+    "app_name_en": "Dumbbell Shrug",
+    "name_he": "כיווץ כתפיים במשקולות"
+  },
+  "Dumbbell_Side_Bend": {
+    "app_name_en": "Side Bend",
+    "name_he": "כפיפה צידית"
+  },
+  "Dumbbell_Squat": {
+    "app_name_en": "Dumbbell Squat",
+    "name_he": "סקוואט עם משקולות"
+  },
+  "Dumbbell_Step_Ups": {
+    "app_name_en": "Step-Up",
+    "name_he": "עלייה על מדרגה"
+  },
+  "EZ-Bar_Curl": {
+    "app_name_en": "EZ Bar Curl",
+    "name_he": "כפיפת מרפקים במוט EZ"
+  },
+  "Elliptical_Trainer": {
+    "app_name_en": "Elliptical",
+    "name_he": "אליפטיקל"
+  },
+  "Face_Pull": {
+    "app_name_en": "Face Pull",
+    "name_he": "פייס פול"
+  },
+  "Farmers_Walk": {
+    "app_name_en": "Farmer Carry",
+    "name_he": "נשיאת חקלאי"
+  },
+  "Flat_Bench_Lying_Leg_Raise": {
+    "app_name_en": "Lying Leg Raise",
+    "name_he": "אלים (הרמת רגליים)"
+  },
+  "Floor_Press": {
+    "app_name_en": "Floor Press",
+    "name_he": "לחיצה מהרצפה"
+  },
+  "Flutter_Kicks": {
+    "app_name_en": "Flutter Kicks",
+    "name_he": "בעיטות רגליים (פלאטר קיקס)"
+  },
+  "Freehand_Jump_Squat": {
+    "app_name_en": "Jump Squat",
+    "name_he": "סקוואט קפיצה"
+  },
+  "Front_Barbell_Squat": {
+    "app_name_en": "Front Squat",
+    "name_he": "סקוואט קדמי"
+  },
+  "Front_Box_Jump": {
+    "app_name_en": "Box Jump",
+    "name_he": "קפיצה על ארגז"
+  },
+  "Front_Cable_Raise": {
+    "app_name_en": "Cable Front Raise",
+    "name_he": "הרמה קדמית בכבל"
+  },
+  "Front_Plate_Raise": {
+    "app_name_en": "Plate Front Raise",
+    "name_he": "הרמה קדמית עם צלחת"
+  },
+  "Glute_Ham_Raise": {
+    "app_name_en": "Glute-Ham Raise",
+    "name_he": "הרמת ירך-שוק"
+  },
+  "Glute_Kickback": {
+    "app_name_en": "Donkey Kick",
+    "name_he": "בעיטת חמור"
+  },
+  "Goblet_Squat": {
+    "app_name_en": "Goblet Squat",
+    "name_he": "סקוואט גובלט"
+  },
+  "Good_Morning": {
+    "app_name_en": "Good Morning",
+    "name_he": "גוד מורנינג"
+  },
+  "Hack_Squat": {
+    "app_name_en": "Hack Squat",
+    "name_he": "האק סקוואט"
+  },
+  "Hammer_Curls": {
+    "app_name_en": "Hammer Curl",
+    "name_he": "כפיפת פטיש"
+  },
+  "Handstand_Push-Ups": {
+    "app_name_en": "Handstand Push-up",
+    "name_he": "שכיבות סמיכה בעמידת ידיים"
+  },
+  "Hanging_Leg_Raise": {
+    "app_name_en": "Hanging Leg Raise",
+    "name_he": "הרמת רגליים בתלייה"
+  },
+  "High_Cable_Curls": {
+    "app_name_en": "High Cable Curl",
+    "name_he": "כפיפת מרפקים בכבל עליון"
+  },
+  "Hyperextensions_Back_Extensions": {
+    "app_name_en": "Back Extension",
+    "name_he": "פשיטת גב"
+  },
+  "Incline_Dumbbell_Curl": {
+    "app_name_en": "Incline Dumbbell Curl",
+    "name_he": "כפיפת מרפקים בשיפוע"
+  },
+  "Incline_Dumbbell_Flyes": {
+    "app_name_en": "Incline Dumbbell Fly",
+    "name_he": "פרפר בשיפוע עם משקולות"
+  },
+  "Incline_Dumbbell_Press": {
+    "app_name_en": "Incline Dumbbell Press",
+    "name_he": "לחיצת חזה בשיפוע במשקולות"
+  },
+  "Incline_Hammer_Curls": {
+    "app_name_en": "Incline Hammer Curl",
+    "name_he": "כפיפת פטיש בשיפוע"
+  },
+  "Incline_Push-Up": {
+    "app_name_en": "Incline Push-up",
+    "name_he": "שכיבות סמיכה בשיפוע חיובי"
+  },
+  "Inverted_Row": {
+    "app_name_en": "Inverted Row",
+    "name_he": "חתירה הפוכה"
+  },
+  "JM_Press": {
+    "app_name_en": "JM Press",
+    "name_he": "לחיצת JM"
+  },
+  "Kettlebell_Pistol_Squat": {
+    "app_name_en": "Pistol Squat",
+    "name_he": "סקוואט על רגל אחת"
+  },
+  "Kettlebell_Thruster": {
+    "app_name_en": "Kettlebell Thruster",
+    "name_he": "תראסטר עם קטלבל"
+  },
+  "Kettlebell_Turkish_Get-Up_Squat_style": {
+    "app_name_en": "Turkish Get-Up",
+    "name_he": "טורקיש גט אפ"
+  },
+  "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists": {
+    "app_name_en": "Kneeling Cable Oblique Crunch",
+    "name_he": "כפיפת בטן בכבל עם סיבוב"
+  },
+  "Kneeling_Single-Arm_High_Pulley_Row": {
+    "app_name_en": "Kneeling Single-Arm High Cable Row",
+    "name_he": "חתירה מכבל עליון יד יד בכריעה"
+  },
+  "Landmine_180s": {
+    "app_name_en": "Landmine Rotation",
+    "name_he": "סיבוב לנדמיין"
+  },
+  "Lateral_Raise_-_With_Bands": {
+    "app_name_en": "Band Lateral Raise",
+    "name_he": "הרחקת כתפיים בגומייה"
+  },
+  "Leg_Extensions": {
+    "app_name_en": "Leg Extension",
+    "name_he": "פשיטת רגליים"
+  },
+  "Leg_Press": {
+    "app_name_en": "Leg Press",
+    "name_he": "לחיצת רגליים"
+  },
+  "Leverage_Chest_Press": {
+    "app_name_en": "Machine Chest Press",
+    "name_he": "לחיצת חזה במכונה"
+  },
+  "Leverage_High_Row": {
+    "app_name_en": "Machine High Row",
+    "name_he": "חתירה גבוהה במכונה"
+  },
+  "Leverage_Incline_Chest_Press": {
+    "app_name_en": "Machine Incline Chest Press",
+    "name_he": "לחיצת חזה בשיפוע במכונה"
+  },
+  "Leverage_Iso_Row": {
+    "app_name_en": "Machine Row",
+    "name_he": "חתירה במכונה"
+  },
+  "Low_Cable_Crossover": {
+    "app_name_en": "Low-to-High Cable Fly",
+    "name_he": "פרפר בפולי מלמטה"
+  },
+  "Lying_Cable_Curl": {
+    "app_name_en": "Cable Curl",
+    "name_he": "כפיפת מרפקים בכבל"
+  },
+  "Lying_Dumbbell_Tricep_Extension": {
+    "app_name_en": "Lying Dumbbell Tricep Extension",
+    "name_he": "פשיטת מרפקים בשכיבה עם משקולות"
+  },
+  "Lying_Leg_Curls": {
+    "app_name_en": "Lying Leg Curl",
+    "name_he": "כפיפת רגליים בשכיבה"
+  },
+  "Lying_T-Bar_Row": {
+    "app_name_en": "T-Bar Row",
+    "name_he": "חתירת T"
+  },
+  "Machine_Bicep_Curl": {
+    "app_name_en": "Machine Bicep Curl",
+    "name_he": "כפיפת מרפקים במכונה"
+  },
+  "Machine_Preacher_Curls": {
+    "app_name_en": "Machine Preacher Curl",
+    "name_he": "כפיפת מרפקים בכיסא כומר במכונה"
+  },
+  "Machine_Shoulder_Military_Press": {
+    "app_name_en": "Machine Shoulder Press",
+    "name_he": "לחיצת כתפיים במכונה"
+  },
+  "Mountain_Climbers": {
+    "app_name_en": "Mountain Climber",
+    "name_he": "מטפס הרים"
+  },
+  "Muscle_Up": {
+    "app_name_en": "Muscle-Up",
+    "name_he": "מאסל אפ"
+  },
+  "Oblique_Crunches": {
+    "app_name_en": "Oblique Crunch",
+    "name_he": "כפיפות בטן אלכסוניות"
+  },
+  "One-Arm_Dumbbell_Row": {
+    "app_name_en": "Single-Arm Dumbbell Row",
+    "name_he": "חתירה עם דמבל יד יד"
+  },
+  "One-Arm_High-Pulley_Cable_Side_Bends": {
+    "app_name_en": "Cable Side Bend",
+    "name_he": "כפיפה צידית בכבל"
+  },
+  "One-Arm_Incline_Lateral_Raise": {
+    "app_name_en": "Single-Arm Incline Lateral Raise",
+    "name_he": "הרחקת כתפיים בשיפוע יד יד"
+  },
+  "One-Arm_Kettlebell_Row": {
+    "app_name_en": "Single-Arm Kettlebell Row",
+    "name_he": "חתירה בקטלבל יד יד"
+  },
+  "One-Arm_Kettlebell_Swings": {
+    "app_name_en": "Single-Arm Kettlebell Swing",
+    "name_he": "סווינג קטלבל יד יד"
+  },
+  "One-Arm_Long_Bar_Row": {
+    "app_name_en": "Single-Arm Landmine Row",
+    "name_he": "חתירה במוט לנדמיין יד יד"
+  },
+  "One-Arm_Side_Laterals": {
+    "app_name_en": "Single-Arm Dumbbell Lateral Raise",
+    "name_he": "הרחקת כתפיים עם דמבל יד יד"
+  },
+  "One-Legged_Cable_Kickback": {
+    "app_name_en": "Cable Kickback",
+    "name_he": "בעיטה אחורית בכבל"
+  },
+  "One_Arm_Dumbbell_Bench_Press": {
+    "app_name_en": "Single-Arm Dumbbell Bench Press",
+    "name_he": "לחיצת חזה עם דמבל יד יד"
+  },
+  "One_Arm_Dumbbell_Preacher_Curl": {
+    "app_name_en": "Single-Arm Preacher Curl",
+    "name_he": "כפיפת מרפקים בכיסא כומר עם דמבל יד יד"
+  },
+  "One_Arm_Lat_Pulldown": {
+    "app_name_en": "Single-Arm Lat Pulldown",
+    "name_he": "פול דאון עליון יד יד"
+  },
+  "One_Arm_Supinated_Dumbbell_Triceps_Extension": {
+    "app_name_en": "Single-Arm Lying Dumbbell Extension",
+    "name_he": "פשיטת מרפקים בשכיבה עם דמבל יד יד"
+  },
+  "Overhead_Slam": {
+    "app_name_en": "Medicine Ball Slam",
+    "name_he": "הטחת כדור כוח"
+  },
+  "Pallof_Press": {
+    "app_name_en": "Pallof Press",
+    "name_he": "לחיצת פאלוף"
+  },
+  "Parallel_Bar_Dip": {
+    "app_name_en": "Dip",
+    "name_he": "מקבילים"
+  },
+  "Plank": {
+    "app_name_en": "Plank",
+    "name_he": "פלאנק"
+  },
+  "Plate_Pinch": {
+    "app_name_en": "Plate Pinch",
+    "name_he": "צביטת צלחת"
+  },
+  "Plyo_Push-up": {
+    "app_name_en": "Clap Push-up",
+    "name_he": "שכיבות סמיכה עם מחיאה"
+  },
+  "Power_Clean": {
+    "app_name_en": "Power Clean",
+    "name_he": "פאוור קלין"
+  },
+  "Preacher_Curl": {
+    "app_name_en": "Preacher Curl",
+    "name_he": "כפיפת מרפקים בכיסא כומר"
+  },
+  "Preacher_Hammer_Dumbbell_Curl": {
+    "app_name_en": "Preacher Hammer Curl",
+    "name_he": "כפיפת פטיש בכיסא כומר"
+  },
+  "Pull_Through": {
+    "app_name_en": "Cable Pull-Through",
+    "name_he": "משיכה בין הרגליים בפולי"
+  },
+  "Pullups": {
+    "app_name_en": "Pull-up",
+    "name_he": "מתח באחיזה רחבה"
+  },
+  "Push_Press": {
+    "app_name_en": "Push Press",
+    "name_he": "פוש פרס"
+  },
+  "Push_Up_to_Side_Plank": {
+    "app_name_en": "Push-up to Side Plank",
+    "name_he": "שכיבת סמיכה לפלאנק צידי"
+  },
+  "Pushups": {
+    "app_name_en": "Push-up",
+    "name_he": "שכיבות סמיכה"
+  },
+  "Rack_Pulls": {
+    "app_name_en": "Rack Pull",
+    "name_he": "משיכת מדף"
+  },
+  "Reverse_Barbell_Curl": {
+    "app_name_en": "Reverse Curl",
+    "name_he": "כפיפת מרפקים באחיזה הפוכה"
+  },
+  "Reverse_Barbell_Preacher_Curls": {
+    "app_name_en": "Reverse Preacher Curl",
+    "name_he": "כפיפת מרפקים הפוכה בכיסא כומר"
+  },
+  "Reverse_Crunch": {
+    "app_name_en": "Reverse Crunch",
+    "name_he": "כפיפות בטן הפוכות"
+  },
+  "Reverse_Grip_Triceps_Pushdown": {
+    "app_name_en": "Reverse-Grip Tricep Pushdown",
+    "name_he": "פשיטת מרפקים בכבל באחיזה הפוכה"
+  },
+  "Reverse_Hyperextension": {
+    "app_name_en": "Reverse Hyperextension",
+    "name_he": "פשיטת גב הפוכה"
+  },
+  "Ring_Dips": {
+    "app_name_en": "Ring Dip",
+    "name_he": "מקבילים בטבעות"
+  },
+  "Romanian_Deadlift": {
+    "app_name_en": "Romanian Deadlift",
+    "name_he": "דדליפט רומני"
+  },
+  "Rope_Jumping": {
+    "app_name_en": "Jump Rope",
+    "name_he": "חבל קפיצה"
+  },
+  "Rowing_Stationary": {
+    "app_name_en": "Rowing Machine",
+    "name_he": "מכונת חתירה"
+  },
+  "Running_Treadmill": {
+    "app_name_en": "Treadmill Run",
+    "name_he": "ריצה על הליכון"
+  },
+  "Russian_Twist": {
+    "app_name_en": "Russian Twist",
+    "name_he": "ישיבה ומצד לצד (סיבוב רוסי)"
+  },
+  "Scissor_Kick": {
+    "app_name_en": "Scissor Kicks",
+    "name_he": "מספריים לבטן"
+  },
+  "Seated_Bent-Over_Rear_Delt_Raise": {
+    "app_name_en": "Seated Rear Delt Raise",
+    "name_he": "הרחקה אחורית בישיבה"
+  },
+  "Seated_Cable_Rows": {
+    "app_name_en": "Seated Cable Row",
+    "name_he": "חתירה בכבל בישיבה"
+  },
+  "Seated_Calf_Raise": {
+    "app_name_en": "Seated Calf Raise",
+    "name_he": "הרמת עקבים בישיבה"
+  },
+  "Seated_Dumbbell_Curl": {
+    "app_name_en": "Seated Dumbbell Curl",
+    "name_he": "כפיפת מרפקים בישיבה"
+  },
+  "Seated_Good_Mornings": {
+    "app_name_en": "Seated Good Morning",
+    "name_he": "גוד מורנינג בישיבה"
+  },
+  "Seated_Leg_Curl": {
+    "app_name_en": "Seated Leg Curl",
+    "name_he": "כפיפת רגליים בישיבה"
+  },
+  "Seated_One-arm_Cable_Pulley_Rows": {
+    "app_name_en": "Single-Arm Seated Cable Row",
+    "name_he": "חתירה בכבל יד יד"
+  },
+  "Seated_Side_Lateral_Raise": {
+    "app_name_en": "Seated Dumbbell Lateral Raise",
+    "name_he": "הרחקת כתפיים במשקולות בישיבה"
+  },
+  "Side_Bridge": {
+    "app_name_en": "Side Plank",
+    "name_he": "פלאנק צידי"
+  },
+  "Side_Lateral_Raise": {
+    "app_name_en": "Dumbbell Lateral Raise",
+    "name_he": "הרחקת כתפיים במשקולות"
+  },
+  "Single-Arm_Cable_Crossover": {
+    "app_name_en": "Single-Arm Cable Crossover",
+    "name_he": "פרפר בכבל יד יד"
+  },
+  "Single-Arm_Push-Up": {
+    "app_name_en": "One-Arm Push-up",
+    "name_he": "שכיבות סמיכה ביד אחת"
+  },
+  "Single-Leg_Leg_Extension": {
+    "app_name_en": "Single-Leg Leg Extension",
+    "name_he": "פשיטת רגליים ברגל אחת"
+  },
+  "Single_Leg_Glute_Bridge": {
+    "app_name_en": "Single-Leg Glute Bridge",
+    "name_he": "גשר ירכיים על רגל אחת"
+  },
+  "Sit-Up": {
+    "app_name_en": "Sit-Up",
+    "name_he": "סיט אפ (כפיפות בטן מלאות)"
+  },
+  "Smith_Machine_Bench_Press": {
+    "app_name_en": "Smith Machine Bench Press",
+    "name_he": "לחיצת חזה בסמית"
+  },
+  "Smith_Machine_Calf_Raise": {
+    "app_name_en": "Smith Machine Calf Raise",
+    "name_he": "הרמת עקבים בסמית"
+  },
+  "Smith_Machine_Incline_Bench_Press": {
+    "app_name_en": "Smith Machine Incline Press",
+    "name_he": "לחיצת חזה בשיפוע בסמית"
+  },
+  "Smith_Machine_Overhead_Shoulder_Press": {
+    "app_name_en": "Smith Machine Shoulder Press",
+    "name_he": "לחיצת כתפיים בסמית"
+  },
+  "Smith_Machine_Squat": {
+    "app_name_en": "Smith Machine Squat",
+    "name_he": "סקוואט בסמית"
+  },
+  "Spider_Curl": {
+    "app_name_en": "Spider Curl",
+    "name_he": "כפיפת עכביש"
+  },
+  "Standing_Alternating_Dumbbell_Press": {
+    "app_name_en": "Standing Alternating Dumbbell Press",
+    "name_he": "לחיצת כתפיים לסירוגין בעמידה"
+  },
+  "Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension": {
+    "app_name_en": "Single-Arm Dumbbell Kickback",
+    "name_he": "בעיטת טרייספס יד יד"
+  },
+  "Standing_Calf_Raises": {
+    "app_name_en": "Standing Calf Raise",
+    "name_he": "הרמת עקבים בעמידה"
+  },
+  "Standing_Dumbbell_Upright_Row": {
+    "app_name_en": "Upright Row",
+    "name_he": "חתירה זקופה"
+  },
+  "Standing_Leg_Curl": {
+    "app_name_en": "Standing Leg Curl",
+    "name_he": "כפיפת ברך בעמידה"
+  },
+  "Standing_Low-Pulley_One-Arm_Triceps_Extension": {
+    "app_name_en": "Single-Arm Cable Overhead Extension",
+    "name_he": "פשיטת מרפקים מעל הראש בכבל יד יד"
+  },
+  "Standing_Military_Press": {
+    "app_name_en": "Overhead Barbell Press",
+    "name_he": "לחיצת כתפיים במוט"
+  },
+  "Standing_One-Arm_Cable_Curl": {
+    "app_name_en": "Single-Arm Cable Curl",
+    "name_he": "כפיפת מרפקים בכבל יד יד"
+  },
+  "Standing_One-Arm_Dumbbell_Triceps_Extension": {
+    "app_name_en": "Single-Arm Overhead Dumbbell Extension",
+    "name_he": "פשיטת מרפקים מעל הראש עם דמבל יד יד"
+  },
+  "Standing_Overhead_Barbell_Triceps_Extension": {
+    "app_name_en": "Overhead Tricep Extension",
+    "name_he": "פשיטת מרפקים מעל הראש"
+  },
+  "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl": {
+    "app_name_en": "Behind-the-Back Wrist Curl",
+    "name_he": "כפיפת שורש מאחורי הגב"
+  },
+  "Stiff-Legged_Barbell_Deadlift": {
+    "app_name_en": "Stiff-Leg Deadlift",
+    "name_he": "דדליפט רגל ישרה"
+  },
+  "Straight-Arm_Dumbbell_Pullover": {
+    "app_name_en": "Dumbbell Pullover",
+    "name_he": "פולאובר עם משקולת"
+  },
+  "Straight-Arm_Pulldown": {
+    "app_name_en": "Straight-Arm Pulldown",
+    "name_he": "פול דאון עליון בידיים ישרות"
+  },
+  "Sumo_Deadlift": {
+    "app_name_en": "Sumo Deadlift",
+    "name_he": "דדליפט סומו"
+  },
+  "Superman": {
+    "app_name_en": "Superman",
+    "name_he": "סופרמן"
+  },
+  "Suspended_Row": {
+    "app_name_en": "TRX Row",
+    "name_he": "חתירה ב-TRX"
+  },
+  "Svend_Press": {
+    "app_name_en": "Svend Press",
+    "name_he": "לחיצת סבנד"
+  },
+  "Tate_Press": {
+    "app_name_en": "Tate Press",
+    "name_he": "לחיצת טייט"
+  },
+  "Trap_Bar_Deadlift": {
+    "app_name_en": "Trap Bar Deadlift",
+    "name_he": "דדליפט מוט טראפ"
+  },
+  "Tricep_Dumbbell_Kickback": {
+    "app_name_en": "Dumbbell Kickback",
+    "name_he": "בעיטת טרייספס"
+  },
+  "Triceps_Pushdown": {
+    "app_name_en": "Cable Tricep Pushdown",
+    "name_he": "פשיטת מרפקים בכבל"
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+    "app_name_en": "Rope Pushdown",
+    "name_he": "דחיפת חבל"
+  },
+  "Triceps_Pushdown_-_V-Bar_Attachment": {
+    "app_name_en": "V-Bar Pushdown",
+    "name_he": "פשיטת מרפקים במוט V"
+  },
+  "Two-Arm_Dumbbell_Preacher_Curl": {
+    "app_name_en": "Dumbbell Preacher Curl",
+    "name_he": "כפיפת מרפקים בכיסא כומר עם דמבלים"
+  },
+  "Underhand_Cable_Pulldowns": {
+    "app_name_en": "Reverse-Grip Lat Pulldown",
+    "name_he": "פול דאון עליון באחיזה הפוכה"
+  },
+  "Walking_Treadmill": {
+    "app_name_en": "Treadmill Walk",
+    "name_he": "הליכה על הליכון"
+  },
+  "Wide-Grip_Lat_Pulldown": {
+    "app_name_en": "Lat Pulldown",
+    "name_he": "פול דאון עליון"
+  },
+  "Wide-Grip_Standing_Barbell_Curl": {
+    "app_name_en": "Wide-Grip Barbell Curl",
+    "name_he": "כפיפת מרפקים באחיזה רחבה"
+  },
+  "Wrist_Roller": {
+    "app_name_en": "Wrist Roller",
+    "name_he": "גלגלת שורש כף היד"
+  },
+  "Zercher_Squats": {
+    "app_name_en": "Zercher Squat",
+    "name_he": "סקוואט זרשר"
+  },
+  "Zottman_Curl": {
+    "app_name_en": "Zottman Curl",
+    "name_he": "כפיפת זוטמן"
+  }
+}
