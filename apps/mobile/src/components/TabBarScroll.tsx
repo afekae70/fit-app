@@ -14,10 +14,10 @@
  * snaps it rather than springing.
  */
 
-import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { Animated, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-import { barShownAfterScroll } from './barVisibility.js';
+import { BAR_RETURN_AFTER_MS, barShownAfterScroll } from './barVisibility.js';
 import { useReduceMotion } from './motion.js';
 
 interface TabBarScrollValue {
@@ -35,6 +35,22 @@ export function TabBarScrollProvider({ children }: { children: ReactNode }) {
   const hidden = useRef(new Animated.Value(0)).current;
   const shown = useRef(true);
   const lastY = useRef(0);
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const animateTo = useCallback(
+    (next: boolean) => {
+      if (next === shown.current) return;
+      shown.current = next;
+      const toValue = next ? 0 : 1;
+      if (reduceMotion) hidden.setValue(toValue);
+      else Animated.spring(hidden, { toValue, useNativeDriver: true, friction: 9, tension: 90 }).start();
+    },
+    [hidden, reduceMotion],
+  );
+
+  useEffect(() => () => {
+    if (idle.current) clearTimeout(idle.current);
+  }, []);
 
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -48,13 +64,13 @@ export function TabBarScrollProvider({ children }: { children: ReactNode }) {
         scrollable: contentSize.height > layoutMeasurement.height + 1,
       });
       lastY.current = y;
-      if (next === shown.current) return;
-      shown.current = next;
-      const toValue = next ? 0 : 1;
-      if (reduceMotion) hidden.setValue(toValue);
-      else Animated.spring(hidden, { toValue, useNativeDriver: true, friction: 9, tension: 90 }).start();
+      animateTo(next);
+      // Every event pushes the return back; the last one of a scroll lets it happen. A momentum
+      // fling keeps sending events until it settles, so the bar waits for the page to stop.
+      if (idle.current) clearTimeout(idle.current);
+      if (!next) idle.current = setTimeout(() => animateTo(true), BAR_RETURN_AFTER_MS);
     },
-    [hidden, reduceMotion],
+    [animateTo],
   );
 
   return (

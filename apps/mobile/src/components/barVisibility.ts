@@ -2,7 +2,7 @@
  * Whether the whole bottom bar is shown, decided from one scroll event.
  *
  * Scrolling down through content hides the bar to give the reading room; scrolling back up brings
- * it straight back. Two cases override that, and both say "shown": there is nothing to scroll past
+ * it straight back, and so does stopping (`BAR_RETURN_AFTER_MS`, run by the provider's timer). Two cases override that, and both say "shown": there is nothing to scroll past
  * (content shorter than the screen), or the content is at the very top — where a bar that hid
  * would hide with nothing behind the gesture.
  *
@@ -11,6 +11,13 @@
  *
  * Pure, like `tabSwipe.ts`: the bar component feeds it each scroll and animates to its answer.
  */
+
+/**
+ * How long after the last scroll event the bar comes back on its own (the owner, 2026-11-27: "every
+ * time I scroll down and stop, the bar should appear"). Hidden only while the page is moving: a
+ * finger that has stopped is a person looking for somewhere to go next.
+ */
+export const BAR_RETURN_AFTER_MS = 500;
 
 /** Travel, in px, a scroll has to cover in one direction before it flips the bar. */
 export const BAR_FLIP_DISTANCE = 6;

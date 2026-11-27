@@ -20,31 +20,33 @@
  * loses it. Transform and opacity only, so it stays on the native driver; nothing here animates
  * colour, which cannot go native and must never share a node with something that does.
  *
- * ## Glass
+ * ## The notch
  *
- * The slab is translucent and blurred, and the page passes beneath it: a bar you can see through
- * says the content continues, where an opaque one says the screen ends there. The blur is native
- * (`expo-blur`); over it sits a wash of the surface colour, because a blur alone inherits the
- * contrast of whatever is behind it.
+ * The slab is drawn, not boxed: an SVG pill with a curved notch cut into the middle of its top
+ * edge, and the raised "+" (CenterMenu) sitting in it (the owner, 2026-11-27, styles 3 and 7 of a
+ * reel of tab bars). The middle of the row is a real gap the width of the notch, so the "+" has a
+ * place of its own between the second and third tabs instead of being laid over their join.
  *
- * That wash is heavy on purpose. At two thirds opacity the accent-coloured bars of the progress
- * chart read straight through the glass as a bright violet smear — a mark that looked like a
- * rendering fault and moved with the page. Frosted glass hides what is behind it and keeps only
- * its light; anything less is a tinted window.
+ * It used to be frosted glass (`expo-blur` under a wash of the surface colour). A blur is a native
+ * view that clips only to a rectangle with rounded corners, so it cannot follow a notch: it would
+ * fill the cut-out with frosting and the shape would vanish. The slab is now nearly opaque
+ * instead — what the heavy wash over the blur already was in practice, since at two thirds the
+ * progress chart's violet bars read straight through it as a smear.
  */
 
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   StyleSheet,
+  View,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { Pressable } from './Pressable.js';
 import { Text } from './Text.js';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BlurView } from 'expo-blur';
+import Svg, { Path } from 'react-native-svg';
 import { Barbell, CalendarBlank, ChartBar, House, type Icon } from 'phosphor-react-native';
 
 import { CenterMenu } from './CenterMenu.js';
@@ -63,9 +65,39 @@ const GLYPHS: Record<string, Icon> = {
 
 const BAR_HEIGHT = 64;
 const SIDE_MARGIN = 14;
+/** The notch: its radius around the "+", how deep it dips, and how far its shoulders run. */
+const NOTCH_RADIUS = 34;
+const NOTCH_DEPTH = 32;
+const NOTCH_SHOULDER = 16;
+/** The gap in the row the notch sits in: wide enough that no label runs under its curve. */
+const NOTCH_GAP = 2 * (NOTCH_RADIUS + NOTCH_SHOULDER) - 8;
+
+/**
+ * The slab's outline for a given width: a full pill, its top edge dipping into the notch at the
+ * centre. Symmetric, so it needs no flip for right-to-left.
+ */
+export function notchedSlabPath(width: number, height = BAR_HEIGHT): string {
+  const r = height / 2;
+  const cx = width / 2;
+  const R = NOTCH_RADIUS;
+  const D = NOTCH_DEPTH;
+  const S = NOTCH_SHOULDER;
+  return [
+    `M ${r} 0`,
+    `L ${cx - R - S} 0`,
+    `C ${cx - R - 2} 0 ${cx - R + 2} ${D} ${cx} ${D}`,
+    `C ${cx + R - 2} ${D} ${cx + R + 2} 0 ${cx + R + S} 0`,
+    `L ${width - r} 0`,
+    `A ${r} ${r} 0 0 1 ${width - r} ${height}`,
+    `L ${r} ${height}`,
+    `A ${r} ${r} 0 0 1 ${r} 0`,
+    'Z',
+  ].join(' ');
+}
 
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
+  const [barWidth, setBarWidth] = useState(0);
   const s = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const barBottom = Math.max(insets.bottom, 10);
@@ -82,14 +114,26 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   return (
     <>
     <Animated.View
-      style={[s.bar, { bottom: barBottom, height: BAR_HEIGHT, transform: [{ translateY }] }]}>
-      {/* The glass itself, clipped to the slab's own corners. */}
-      <BlurView
-        intensity={scheme === 'dark' ? 60 : 48}
-        tint={scheme === 'dark' ? 'dark' : 'light'}
-        style={s.glass}
-        pointerEvents="none"
-      />
+      style={[s.bar, { bottom: barBottom, height: BAR_HEIGHT, transform: [{ translateY }] }]}
+      onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+    >
+      {/* The slab itself, notch and all. Drawn once the bar knows its width. */}
+      {barWidth > 0 ? (
+        <Svg
+          width={barWidth}
+          height={BAR_HEIGHT}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        >
+          <Path
+            d={notchedSlabPath(barWidth)}
+            fill={colors.surface}
+            fillOpacity={0.97}
+            stroke={colors.glassEdge}
+            strokeWidth={1}
+          />
+        </Svg>
+      ) : null}
 
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key]!;
@@ -98,8 +142,10 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
         const Glyph = GLYPHS[route.name] ?? House;
 
         return (
+          <Fragment key={route.key}>
+          {/* The notch's share of the row, between the second tab and the third. */}
+          {index === Math.ceil(state.routes.length / 2) ? <View style={s.notchGap} /> : null}
           <Pressable
-            key={route.key}
             onPress={() => {
               const event = navigation.emit({
                 type: 'tabPress',
@@ -126,6 +172,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               {label}
             </Text>
           </Pressable>
+          </Fragment>
         );
       })}
     </Animated.View>
@@ -174,7 +221,7 @@ function Pill({
 const createStyles = (colors: ColorPalette) =>
   StyleSheet.create<{
     bar: ViewStyle;
-    glass: ViewStyle;
+    notchGap: ViewStyle;
     pill: ViewStyle;
     tab: ViewStyle;
     label: TextStyle;
@@ -186,15 +233,13 @@ const createStyles = (colors: ColorPalette) =>
       insetInlineEnd: SIDE_MARGIN,
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: radius.pill,
-      // A wash rather than a fill: enough to carry the labels, little enough to see through.
-      backgroundColor: colors.glass,
-      borderWidth: 1,
-      borderColor: colors.glassEdge,
-      overflow: 'hidden',
+      // No fill, border or clip of its own: the slab is the SVG path, which a box cannot follow
+      // into the notch. The shadow is iOS's, which follows the drawn shape; Android has no
+      // elevation for a view with no background, and the slab's edge stands in for it there.
       ...shadow(colors.shadow).floating,
+      elevation: 0,
     },
-    glass: { ...StyleSheet.absoluteFillObject, borderRadius: radius.pill },
+    notchGap: { width: NOTCH_GAP },
     // Inset from its own tab rather than sized in pixels: the four share the bar evenly at any
     // width, and the pill simply takes whatever share its tab was given.
     pill: {

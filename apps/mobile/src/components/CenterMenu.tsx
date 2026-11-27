@@ -115,8 +115,8 @@ export function CenterMenu({
         />
       </Animated.View>
 
-      {/* The launcher column: speed-dial items above, the "+" at the bottom, overlapping the bar's
-          top edge. box-none so empty space passes touches through to the scrim/bar below. Takes
+      {/* The launcher column: speed-dial items above, the "+" at the bottom, sitting in the bar's
+          notch (TabBar). box-none so empty space passes touches through to the scrim/bar below. Takes
           the bar's translate so the "+" hides and returns as part of the same unit. */}
       <Animated.View
         style={[
