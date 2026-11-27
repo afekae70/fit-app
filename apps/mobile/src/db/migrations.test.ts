@@ -1231,3 +1231,69 @@ describe('migration 25 — water buttons on the profile', () => {
     }
   });
 });
+
+describe('migration 27 — pulleys for cable exercises', () => {
+  /** session_exercises as it stands on a phone at version 26, written out literally. */
+  function deviceAt26() {
+    const db = new DatabaseSync(':memory:');
+    db.exec(`
+      CREATE TABLE session_exercises (
+        id TEXT PRIMARY KEY NOT NULL, session_id TEXT NOT NULL, exercise_key TEXT NOT NULL,
+        order_index INTEGER NOT NULL, superset_with_next INTEGER NOT NULL DEFAULT 0, notes TEXT,
+        updated_at TEXT, deleted_at TEXT, remote_updated_at TEXT,
+        UNIQUE (session_id, order_index)
+      );
+      INSERT INTO session_exercises (id, session_id, exercise_key, order_index)
+        VALUES ('e1', 's1', 'Cable Fly', 1);
+    `);
+    return db;
+  }
+
+  it('is on the app upgrade path', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(27);
+    expect(MIGRATIONS[27]).toBeDefined();
+  });
+
+  it('leaves every existing exercise with no pulley', () => {
+    const db = deviceAt26();
+    applyMigration(db, MIGRATIONS[27] ?? '');
+    expect(db.prepare(`SELECT id, pulley_id FROM session_exercises`).all()).toEqual([
+      { id: 'e1', pulley_id: null },
+    ]);
+    db.close();
+  });
+
+  it('makes the same tables a fresh install gets', () => {
+    const upgraded = deviceAt26();
+    applyMigration(upgraded, MIGRATIONS[27] ?? '');
+    const fresh = new DatabaseSync(':memory:');
+    fresh.exec(CREATE_SCHEMA_SQL.replace(/PRAGMA journal_mode = WAL;/, ''));
+
+    const columns = (db: typeof upgraded, table: string) =>
+      db
+        .prepare(
+          `SELECT name, type, "notnull", dflt_value, pk FROM pragma_table_info('${table}') ORDER BY cid`,
+        )
+        .all();
+    for (const table of ['session_exercises', 'exercise_pulleys']) {
+      expect(columns(upgraded, table), table).toEqual(columns(fresh, table));
+    }
+    expect(columns(fresh, 'exercise_pulleys').length).toBe(10);
+    upgraded.close();
+    fresh.close();
+  });
+
+  it('can run twice, as it does on a fresh install after CREATE_SCHEMA_SQL', () => {
+    const db = deviceAt26();
+    applyMigration(db, MIGRATIONS[27] ?? '');
+    expect(() => applyMigration(db, MIGRATIONS[27] ?? '')).not.toThrow();
+    db.close();
+  });
+
+  it('has no semicolon inside a comment, which the statement splitter would cut on', () => {
+    for (const line of (MIGRATIONS[27] ?? '').split('\n')) {
+      const comment = line.indexOf('--');
+      if (comment >= 0) expect(line.slice(comment), line).not.toContain(';');
+    }
+  });
+});

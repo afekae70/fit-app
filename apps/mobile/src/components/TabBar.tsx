@@ -38,7 +38,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   StyleSheet,
-  View,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';

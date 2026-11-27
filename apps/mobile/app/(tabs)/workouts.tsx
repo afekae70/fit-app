@@ -98,7 +98,22 @@ import {
   type PlanDayTiming,
 } from '../../src/db/plans.js';
 import { getLatestWeight, getProfile } from '../../src/db/metrics.js';
+import type { SqlExecutor } from '../../src/db/executor.js';
 import { getExecutor, newId } from '../../src/db/provider.js';
+import {
+  archivePulley,
+  assignPulleyToOccurrence,
+  bestSetPerPulley,
+  createPulley,
+  listActivePulleys,
+  renamePulley,
+  reshapeOpeningSetsForPulley,
+  setPulleyDifficulty,
+  type PulleyBest,
+  type PulleyDifficulty,
+  type PulleyRow,
+} from '../../src/db/pulleys.js';
+import { PulleySheet } from '../../src/components/workout/PulleySheet.js';
 import { isExerciseStalling } from '../../src/db/progression.js';
 import { getSessionType, hasType } from '../../src/db/sessionType.js';
 import {
@@ -159,6 +174,13 @@ const WORKOUT_AWAKE_TAG = 'workout-open';
 const EXERCISE_BY_KEY = new Map<string, ExerciseSeed>(
   EXERCISE_SEED.map((exercise) => [exercise.nameEn, exercise]),
 );
+
+/**
+ * Where the pulley chip is offered (docs/specs/pulley-tracking.md). A UI filter only: the data
+ * lets any exercise carry a pulley. `seated_row_machine` is where Seated Cable Row lives, so a
+ * couple of plate-loaded rows get the chip too, which is harmless since it is opt-in.
+ */
+const CABLE_EQUIPMENT = new Set(['cable_machine', 'lat_pulldown', 'seated_row_machine']);
 
 /**
  * The ratings worth offering. Ten choices in a sheet is a list nobody reads; 6-10 is the span
@@ -258,7 +280,14 @@ export default function WorkoutsScreen() {
   liveExercises.current = exercises;
   const liveSet = (setId: string) =>
     liveExercises.current.flatMap((e) => e.sets).find((set) => set.id === setId) ?? null;
+  /** Keyed by occurrence id: two cards of one exercise can be on different pulleys. */
   const [previous, setPrevious] = useState<Record<string, PreviousSet[] | null>>({});
+  /** Each cable exercise's pulleys, by exercise key. */
+  const [pulleys, setPulleys] = useState<Record<string, PulleyRow[]>>({});
+  /** Each cable exercise's best working set per pulley id, by exercise key. */
+  const [pulleyBests, setPulleyBests] = useState<Record<string, Record<string, PulleyBest>>>({});
+  /** The occurrence whose pulley sheet is open. */
+  const [pulleySheetFor, setPulleySheetFor] = useState<string | null>(null);
   /** The number being typed in the bar above the keyboard, or null while nothing is. */
   const [entry, setEntry] = useState<NumberEntryRequest | null>(null);
   // For the keyboard listener below, which subscribes once and must not be told to scroll the
@@ -401,11 +430,33 @@ export default function WorkoutsScreen() {
       );
 
       const nextPrevious: Record<string, PreviousSet[] | null> = {};
+      const nextPulleys: Record<string, PulleyRow[]> = {};
+      const nextPulleyBests: Record<string, Record<string, PulleyBest>> = {};
       const nextStalling: Record<string, boolean> = {};
       const nextBests: Record<string, Best | null> = {};
       for (const exercise of loaded) {
-        const sets = await getPreviousSessionSets(db, userId, exercise.exercise_key, id, type);
-        nextPrevious[exercise.exercise_key] = sets.length > 0 ? sets : null;
+        const sets = await getPreviousSessionSets(
+          db,
+          userId,
+          exercise.exercise_key,
+          id,
+          type,
+          exercise.pulley_id ?? null,
+        );
+        nextPrevious[exercise.id] = sets.length > 0 ? sets : null;
+        const equipment = EXERCISE_BY_KEY.get(exercise.exercise_key)?.equipmentSlug;
+        if (equipment && CABLE_EQUIPMENT.has(equipment)) {
+          nextPulleys[exercise.exercise_key] ??= await listActivePulleys(
+            db,
+            userId,
+            exercise.exercise_key,
+          );
+          nextPulleyBests[exercise.exercise_key] ??= await bestSetPerPulley(
+            db,
+            userId,
+            exercise.exercise_key,
+          );
+        }
         // Across every kind of workout, unlike "last time": a record is a record whichever
         // day it was set on. This workout's own sets are left out, or each would only ever
         // tie with itself.
@@ -425,6 +476,8 @@ export default function WorkoutsScreen() {
       }
       if (!latestReload.isCurrent(ticket)) return loaded;
       setPrevious(nextPrevious);
+      setPulleys(nextPulleys);
+      setPulleyBests(nextPulleyBests);
       setStalling(nextStalling);
       setBests(nextBests);
 
@@ -1101,7 +1154,7 @@ export default function WorkoutsScreen() {
     const out: Record<string, ProgressionAdvice | null> = {};
     for (const exercise of exercises) {
       const seed = EXERCISE_BY_KEY.get(exercise.exercise_key);
-      const last = previous[exercise.exercise_key];
+      const last = previous[exercise.id];
       if (!seed || !last) {
         out[exercise.id] = null;
         continue;
@@ -1484,6 +1537,63 @@ export default function WorkoutsScreen() {
       .join(' · ');
   };
 
+  /*
+   * The whole occurrence moves to the pulley. While none of its rows is done or has a value,
+   * they are reopened as that pulley had them last time; once one is, they stay. Either way
+   * what they show comes from `previous`, which the reload reads for the new pulley — so
+   * nothing on the card is left pointing at the old machine.
+   */
+  const pulleyOccurrence = exercises.find((e) => e.id === pulleySheetFor) ?? null;
+  const pickPulley = async (pulleyId: string | null) => {
+    if (!pulleyOccurrence || !sessionId) return;
+    setPulleySheetFor(null);
+    const db = await getExecutor();
+    await assignPulleyToOccurrence(db, pulleyOccurrence.id, pulleyId);
+    await reshapeOpeningSetsForPulley(
+      db,
+      userId,
+      newId,
+      pulleyOccurrence.id,
+      pulleyId,
+      await getSessionType(db, sessionId),
+    );
+    await reload(sessionId);
+  };
+  const addPulley = async (pulley: { name: string; difficulty: PulleyDifficulty | null }) => {
+    if (!pulleyOccurrence) return;
+    const created = await createPulley(
+      await getExecutor(),
+      userId,
+      newId,
+      pulleyOccurrence.exercise_key,
+      pulley,
+    );
+    await pickPulley(created.id);
+  };
+  const managePulley = async (change: (db: SqlExecutor) => Promise<unknown>) => {
+    if (!sessionId) return;
+    await change(await getExecutor());
+    await reload(sessionId);
+  };
+  /*
+   * The sheet steps aside for the confirmation (a Modal over a Modal is not reliable) and comes
+   * back for the same occurrence afterwards. An occurrence already on the archived pulley keeps
+   * it, like every past one: its chip then reads "archived pulley" until another is picked.
+   */
+  const archivePulleyFromSheet = async (pulley: PulleyRow) => {
+    const occurrenceId = pulleySheetFor;
+    setPulleySheetFor(null);
+    if (
+      await confirm({
+        message: t('pulley.archiveConfirm', { name: pulley.name }),
+        confirmLabel: t('pulley.archive'),
+      })
+    ) {
+      await managePulley((db) => archivePulley(db, pulley.id));
+    }
+    setPulleySheetFor(occurrenceId);
+  };
+
   const renderExercise = (exercise: SessionExerciseWithSets, dragHandle?: DragHandleProps) => {
     const seed = EXERCISE_BY_KEY.get(exercise.exercise_key);
     if (!seed) return null;
@@ -1497,7 +1607,7 @@ export default function WorkoutsScreen() {
         ? []
         : ghostsFor(
             exercise.sets.map((set) => ({ isWarmup: set.is_warmup === 1 })),
-            previous[exercise.exercise_key]?.map((p) => ({
+            previous[exercise.id]?.map((p) => ({
               weightKg: p.weight_kg,
               reps: p.reps,
               durationSeconds: p.duration_seconds,
@@ -1528,7 +1638,7 @@ export default function WorkoutsScreen() {
           distanceM: set.distance_m,
         }))}
         previous={
-          previous[exercise.exercise_key]?.map((p) => ({
+          previous[exercise.id]?.map((p) => ({
             weightKg: p.weight_kg,
             reps: p.reps,
             durationSeconds: p.duration_seconds,
@@ -1580,6 +1690,15 @@ export default function WorkoutsScreen() {
         cardioKey={exercise.id}
         exerciseKey={exercise.exercise_key}
         bodyWeightKg={bodyWeightKg}
+        pulleyLabel={
+          exercise.pulley_id
+            ? (pulleys[exercise.exercise_key]?.find((p) => p.id === exercise.pulley_id)?.name ??
+              t('pulley.archived'))
+            : null
+        }
+        onPulley={
+          pulleys[exercise.exercise_key] ? () => setPulleySheetFor(exercise.id) : undefined
+        }
         onChangeDuration={(i, seconds) => {
           const set = exercise.sets[i];
           if (set) patchSet(set.id, { durationSeconds: seconds });
@@ -1951,6 +2070,22 @@ export default function WorkoutsScreen() {
         {/* Finishing is in the header now, top right. A tap there only opens the summary —
             the workout ends when that is confirmed — so a mis-tap costs nothing. */}
       </ScrollView>
+
+      {pulleyOccurrence ? (
+        <PulleySheet
+          pulleys={pulleys[pulleyOccurrence.exercise_key] ?? []}
+          bests={pulleyBests[pulleyOccurrence.exercise_key] ?? {}}
+          selectedId={pulleyOccurrence.pulley_id ?? null}
+          onPick={(id) => void pickPulley(id)}
+          onAdd={(pulley) => void addPulley(pulley)}
+          onRename={(id, name) => void managePulley((db) => renamePulley(db, id, name))}
+          onSetDifficulty={(id, difficulty) =>
+            void managePulley((db) => setPulleyDifficulty(db, id, difficulty))
+          }
+          onArchive={(pulley) => void archivePulleyFromSheet(pulley)}
+          onClose={() => setPulleySheetFor(null)}
+        />
+      ) : null}
 
       {/* Last in the column on purpose. KeyboardSafe pads the bottom of this view by the height
           of the keyboard, and whatever is last sits on top of that padding — which is to say,
