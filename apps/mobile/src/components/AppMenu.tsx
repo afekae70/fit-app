@@ -10,89 +10,23 @@
  * So: one button, the same place on every screen that has a header, opening the same list. The
  * tab bar keeps the four things done while training; this holds everything done occasionally.
  *
- * Built on the action sheet rather than a drawer. A drawer means a navigation library with a
- * gesture that competes with the horizontal swipe in the workout screen, and the sheet is already
- * themed, already right-to-left, and already scrolls when the list outgrows the screen.
+ * It opens the reveal menu (RevealMenu.tsx): the app steps aside and the list is underneath. It
+ * used to be an action sheet; the list itself, and why there is still no drawer library, live there.
  */
 
-import { router, usePathname, type Href } from 'expo-router';
 import { List } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import { Pressable } from './Pressable.js';
 
-import { useAuth } from '../auth/AuthProvider.js';
-import { useSignOut } from '../auth/useSignOut.js';
 import { useTheme } from '../ThemeProvider.js';
 import { radius } from '../theme.js';
-import { useActionSheet } from './ActionSheetProvider.js';
-
-/**
- * Everything reachable from the menu, in the order it is offered.
- *
- * Ordered by how close each one is to training: the profile and the coach shape what the plan
- * says, measurements are recorded alongside it, and settings are maintenance.
- *
- * Nothing here is a tab, with one exception added at the top when it applies: the way home. The
- * screens in this list are pushed over the tabs, and from one of them the bar is out of reach —
- * so the menu that got you there is also the way back.
- *
- * Whichever screen is open is left out of the list, home included. An entry that goes where you
- * already are does nothing, and a list where one line is inert is a list every line of which has
- * to be doubted.
- */
-const DESTINATIONS: readonly { route: Href; label: string }[] = [
-  { route: '/profile', label: 'menu.profile' },
-  { route: '/coach', label: 'menu.coach' },
-  { route: '/coaching', label: 'menu.coaching' },
-  { route: '/nutrition', label: 'menu.nutrition' },
-  { route: '/food', label: 'menu.food' },
-  { route: '/metrics', label: 'menu.metrics' },
-  { route: '/settings', label: 'menu.settings' },
-];
-
-/** The home tab's own path, as `usePathname` reports it. */
-const HOME: Href = '/';
+import { useRevealMenu } from './RevealMenu.js';
 
 export function MenuButton({ pushToEnd = false }: { pushToEnd?: boolean }) {
   const { t } = useTranslation();
-  const { ask } = useActionSheet();
   const { colors } = useTheme();
-  const pathname = usePathname();
-  const { session } = useAuth();
-  const signOut = useSignOut();
-
-  const open = () => {
-    void (async () => {
-      const destinations = [{ route: HOME, label: 'menu.home' }, ...DESTINATIONS].filter(
-        (entry) => entry.route !== pathname,
-      );
-
-      /*
-       * Signing out is the last line, and it is not a place.
-       *
-       * It used to be reachable only from the bottom of settings, which is two taps and a
-       * scroll for something a shared phone needs every time it changes hands. It sits below
-       * everything else and is drawn as the one entry that ends something, and it asks before
-       * it does it — see `useSignOut`. Left out when nobody is signed in to sign out.
-       */
-      const actions = destinations.map((entry) => ({ label: t(entry.label), destructive: false }));
-      if (session) actions.push({ label: t('auth.signOut'), destructive: true });
-
-      const choice = await ask({ title: t('menu.title'), actions });
-      if (choice !== null && choice === destinations.length) {
-        signOut();
-        return;
-      }
-      const target = choice === null ? null : destinations[choice];
-      if (!target) return;
-
-      // The tabs are navigated to, not pushed: pushing the home tab would stack it on top of
-      // the screen you came from instead of returning to it.
-      if (target.route === HOME) router.navigate(HOME);
-      else router.push(target.route);
-    })();
-  };
+  const { open } = useRevealMenu();
 
   return (
     <Pressable

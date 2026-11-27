@@ -34,6 +34,7 @@ export const he = {
     home: 'מסך הבית',
     title: 'תפריט',
     open: 'פתח תפריט',
+    close: 'סגור תפריט',
     profile: 'פרופיל',
     coach: 'מאמן AI',
     coaching: 'מאמן אישי',

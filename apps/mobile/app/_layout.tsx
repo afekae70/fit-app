@@ -24,6 +24,7 @@ import { AnimatedGradientBackground } from '../src/components/AnimatedGradientBa
 import { BrandBar } from '../src/components/BrandBar.js';
 import { ErrorBoundary } from '../src/components/ErrorBoundary.js';
 import { NotificationRouter } from '../src/components/NotificationRouter.js';
+import { RevealMenu } from '../src/components/RevealMenu.js';
 import { SplashOverlay } from '../src/components/SplashOverlay.js';
 import { initI18n, isRtlLanguage, loadStoredLanguage, type Language } from '../src/i18n/index.js';
 import { ActionSheetProvider } from '../src/components/ActionSheetProvider.js';
@@ -72,10 +73,9 @@ function RootLayoutInner() {
   return (
     <View style={{ flex: 1, direction }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {/* The whole app, background and all, is the card the menu reveals itself from under. */}
+      <RevealMenu>
       <AnimatedGradientBackground />
-      {/* Over everything, including the gate: the entrance should play while the app signs in
-          and opens the database, not after. It lifts off by itself when it is done. */}
-      <SplashOverlay />
       <AppGate>
         <ErrorBoundary>
           {/* Above the router, so it is fixed: inside a screen it lived in that screen's
@@ -106,6 +106,10 @@ function RootLayoutInner() {
           </View>
         </ErrorBoundary>
       </AppGate>
+      </RevealMenu>
+      {/* Over everything, including the gate: the entrance should play while the app signs in
+          and opens the database, not after. It lifts off by itself when it is done. */}
+      <SplashOverlay />
     </View>
   );
 }

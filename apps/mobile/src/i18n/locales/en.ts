@@ -40,6 +40,7 @@ export const en = {
     home: 'Home',
     title: 'Menu',
     open: 'Open menu',
+    close: 'Close menu',
     profile: 'Profile',
     coach: 'AI coach',
     coaching: 'Personal coach',
