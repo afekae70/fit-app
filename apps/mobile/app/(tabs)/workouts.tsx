@@ -52,7 +52,7 @@ import { DragReorderList, type DragHandleProps } from '../../src/components/Drag
 import { KeyboardSafe } from '../../src/components/KeyboardSafe.js';
 import { ExerciseVisual } from '../../src/components/ExerciseVisual.js';
 import { ExercisePanel } from '../../src/components/workout/ExercisePanel.js';
-import { ExerciseStrip } from '../../src/components/workout/ExerciseStrip.js';
+import { StationNowCard, type NowStation } from '../../src/components/workout/StationNowCard.js';
 import {
   NumberEntryBar,
   type NumberEntryRequest,
@@ -163,7 +163,6 @@ import {
 import { useSync } from '../../src/sync/SyncProvider.js';
 import { createLatestOnly } from '../../src/workout/latestOnly.js';
 import { syncWorkoutReminders } from '../../src/reminders/sync.js';
-import { stationMove } from '../../src/workout/stripReorder.js';
 import { useTheme } from '../../src/ThemeProvider.js';
 import { fontSize, radius, spacing, type ColorPalette } from '../../src/theme.js';
 import { Plus } from 'phosphor-react-native';
@@ -189,6 +188,8 @@ const CABLE_EQUIPMENT = new Set(['cable_machine', 'lat_pulldown', 'seated_row_ma
  */
 /** Where the focus/list preference is remembered, alongside the app's other settings. */
 const FOCUS_KEY = 'workout-focus-mode';
+/** How long a finished exercise stays on screen before focus mode moves to the next one. */
+const ADVANCE_DELAY_MS = 650;
 
 const RPE_CHOICES = [6, 7, 8, 9, 10] as const;
 
@@ -1270,11 +1271,15 @@ export default function WorkoutsScreen() {
   useEffect(() => {
     if (!focus || groups.length === 0) return;
     const done = groups[activeStation]?.every((index) => exerciseDone[index]) ?? false;
-    if (done && !wasStationDone.current) {
-      const next = firstUnfinishedStation(groups, exerciseDone);
-      if (next !== null && next !== activeStation) setStationIndex(next);
-    }
+    const justFinished = done && !wasStationDone.current;
     wasStationDone.current = done;
+    if (!justFinished) return;
+    const next = firstUnfinishedStation(groups, exerciseDone);
+    if (next === null || next === activeStation) return;
+    // A beat on the finished card first, so the last tick is seen landing before the workout
+    // moves on; straight away read as the set being swallowed.
+    const timer = setTimeout(() => setStationIndex(next), ADVANCE_DELAY_MS);
+    return () => clearTimeout(timer);
   }, [focus, groups, exerciseDone, activeStation]);
 
   /** Navigating by hand records the target as already seen, so it is not skipped past. */
@@ -1378,39 +1383,11 @@ export default function WorkoutsScreen() {
     shownStation.current = activeStation;
     if (previous === null || previous === activeStation) return;
 
+    // Each exercise starts at its top: the page under the pinned card is that exercise alone.
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
     slideX.setValue(activeStation > previous ? windowWidth : -windowWidth);
     Animated.spring(slideX, { toValue: 0, useNativeDriver: true, friction: 9 }).start();
   }, [activeStation, focus, slideX, windowWidth]);
-
-  /**
-   * A picture dragged along the strip to a new place. The session is reordered, and the screen
-   * stays on the exercise that was in front of you — wherever it has now moved to — rather than
-   * on whatever slid into its old slot.
-   */
-  const reorderStation = useCallback(
-    (from: number, to: number) => {
-      const move = stationMove(groups, from, to);
-      if (!move || !sessionId) return;
-      const stayOn =
-        activeStation === from
-          ? to
-          : from < activeStation && activeStation <= to
-            ? activeStation - 1
-            : to <= activeStation && activeStation < from
-              ? activeStation + 1
-              : activeStation;
-      void (async () => {
-        const db = await getExecutor();
-        await reorderSessionExercise(db, sessionId, exercises[move.fromIndex]!.id, move.toIndex);
-        await reload(sessionId);
-        // Same exercise, new slot: no slide, since nothing on the card changes.
-        shownStation.current = stayOn;
-        wasStationDone.current = groups[activeStation]?.every((i) => exerciseDone[i]) ?? false;
-        setStationIndex(stayOn);
-      })();
-    },
-    [groups, sessionId, activeStation, exercises, reload, exerciseDone],
-  );
 
   const setFocusMode = useCallback((next: boolean) => {
     void hapticLight();
@@ -1435,6 +1412,32 @@ export default function WorkoutsScreen() {
     upNextIndex === undefined
       ? null
       : (EXERCISE_BY_KEY.get(exercises[upNextIndex]?.exercise_key ?? '')?.nameHe ?? null);
+
+  /** Each station as the pinned card shows it: its name, whether it is done, its set count. */
+  const nowStations = useMemo<NowStation[]>(
+    () =>
+      groups.map((group, index) => {
+        const members = group
+          .map((i) => exercises[i])
+          .filter((e): e is SessionExerciseWithSets => e !== undefined);
+        const first = members[0];
+        const working = members.flatMap((e) => e.sets.filter((set) => set.is_warmup !== 1));
+        return {
+          key: first?.id ?? String(index),
+          seed: first ? EXERCISE_BY_KEY.get(first.exercise_key) : undefined,
+          label: members
+            .map((e) => {
+              const seed = EXERCISE_BY_KEY.get(e.exercise_key);
+              return seed ? (isHebrew ? seed.nameHe : seed.nameEn) : e.exercise_key;
+            })
+            .join(' + '),
+          done: group.every((i) => exerciseDone[i]),
+          doneSets: working.filter((set) => set.done_at !== null).length,
+          totalSets: working.length,
+        };
+      }),
+    [groups, exercises, exerciseDone, isHebrew],
+  );
 
   const totals = useMemo(() => {
     let sets = 0;
@@ -1960,6 +1963,14 @@ export default function WorkoutsScreen() {
       {phase.kind === 'finishing' ? <FinishedBurst onDone={finishDone} /> : null}
       {finishReviewModal}
 
+      {/* Pinned above the scroll, not inside it: it is the one thing that stays put while the
+          exercise under it changes. */}
+      {focus && !timing && groups.length > 0 ? (
+        <View style={styles.nowCard}>
+          <StationNowCard stations={nowStations} active={activeStation} onSelect={goToStation} />
+        </View>
+      ) : null}
+
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
@@ -2004,32 +2015,6 @@ export default function WorkoutsScreen() {
           />
         ) : focus ? (
           <>
-            {/* Every exercise as a small picture: where you are, what is done, and a tap to go
-                anywhere. It replaced the ‹ › bar that could only step one at a time. */}
-            <ExerciseStrip
-              stations={groups.map((group, index) => {
-                const members = group
-                  .map((i) => exercises[i])
-                  .filter((e): e is SessionExerciseWithSets => e !== undefined);
-                const first = members[0];
-                return {
-                  key: first?.id ?? String(index),
-                  seed: first ? EXERCISE_BY_KEY.get(first.exercise_key) : undefined,
-                  label: members
-                    .map((e) => {
-                      const seed = EXERCISE_BY_KEY.get(e.exercise_key);
-                      return seed ? (isHebrew ? seed.nameHe : seed.nameEn) : e.exercise_key;
-                    })
-                    .join(' + '),
-                  done: group.every((i) => exerciseDone[i]),
-                  movable: group.length === 1,
-                };
-              })}
-              active={activeStation}
-              onSelect={goToStation}
-              onReorder={reorderStation}
-            />
-
             {/* The whole station, which for a superset is both exercises: they are performed
                 together with no rest between them, and showing one of them alone would be the
                 screen arguing with the training. */}
@@ -2132,6 +2117,7 @@ const createStyles = (colors: ColorPalette) =>
     stationMiddle: ViewStyle;
     stationCount: TextStyle;
     stationNext: TextStyle;
+    nowCard: ViewStyle;
     pressed: ViewStyle;
     topBar: ViewStyle;
     topMain: ViewStyle;
@@ -2155,6 +2141,7 @@ const createStyles = (colors: ColorPalette) =>
       marginBottom: spacing.md,
     },
     modeRow: { flexDirection: 'row', gap: 6 },
+    nowCard: { marginBottom: spacing.sm, zIndex: 2 },
     modeChip: {
       paddingVertical: 4,
       paddingHorizontal: spacing.md,
