@@ -12,12 +12,15 @@
  */
 
 import { setsPerMuscle, untrainedMuscles, type MuscleWork } from '@fit/shared/calculations';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BlurView } from 'expo-blur';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, type ViewStyle } from 'react-native';
+import { Animated, RefreshControl, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCurrentUserId } from '../../src/auth/CurrentUserProvider.js';
+import { useReduceMotion } from '../../src/components/motion.js';
+import { useTabBarScroll } from '../../src/components/TabBarScroll.js';
 import { Card, Hint, ScreenHeader, SectionTitle, SkeletonScreen } from '../../src/components/ui.js';
 import { MonthlyReviewCard } from '../../src/components/MonthlyReviewCard.js';
 import { WeekSummaryLink } from '../../src/components/WeekSummaryLink.js';
@@ -54,8 +57,20 @@ export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
   const isHebrew = i18n.language === 'he';
   const userId = useCurrentUserId();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const reduceMotion = useReduceMotion();
+  const { onScroll: onTabBarScroll } = useTabBarScroll();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  // Backdrop absent at the top, appearing once content scrolls under the pinned title. Reduced
+  // motion keeps it absent at the top too — it just snaps on at the first pixel of scroll instead
+  // of fading over 24px. Opacity only → native-driver safe.
+  const backdropOpacity = scrollY.interpolate({
+    inputRange: [0, reduceMotion ? 1 : 24],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
 
   const [weekly, setWeekly] = useState<WeeklySets[]>([]);
   const [heat, setHeat] = useState<TrainingDay[]>([]);
@@ -124,12 +139,20 @@ export default function ProgressScreen() {
   }
 
   return (
-    <ScrollView
+    <Animated.ScrollView
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
         { paddingTop: spacing.lg, paddingBottom: insets.bottom + spacing.xxl },
       ]}
+      stickyHeaderIndices={[0]}
+      scrollEventThrottle={16}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+        useNativeDriver: true,
+        // Feed the same event to the bar's hide-on-scroll; the sticky-header backdrop still rides
+        // `scrollY` untouched.
+        listener: onTabBarScroll,
+      })}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -138,7 +161,18 @@ export default function ProgressScreen() {
         />
       }
     >
-      <ScreenHeader title={t('progress.title')} />
+      {/* Sticky index 0: the title pins; the frosted backdrop behind it fades in on scroll. */}
+      <View style={styles.header}>
+        <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} pointerEvents="none">
+          <BlurView
+            intensity={scheme === 'dark' ? 60 : 48}
+            tint={scheme === 'dark' ? 'dark' : 'light'}
+            style={styles.glass}
+            pointerEvents="none"
+          />
+        </Animated.View>
+        <ScreenHeader title={t('progress.title')} />
+      </View>
 
       {/* First: every exercise of the month, where it is progressing and where it is stuck,
           and what to try for the stuck ones. Asked for as the heart of this screen. */}
@@ -186,12 +220,22 @@ export default function ProgressScreen() {
           ) : null}
         </>
       ) : null}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
 const createStyles = (colors: ColorPalette) =>
-  StyleSheet.create<{ screen: ViewStyle; content: ViewStyle }>({
+  StyleSheet.create<{
+    screen: ViewStyle;
+    content: ViewStyle;
+    header: ViewStyle;
+    backdrop: ViewStyle;
+    glass: ViewStyle;
+  }>({
     screen: { flex: 1, backgroundColor: colors.bg },
     content: { paddingHorizontal: spacing.lg },
+    header: { position: 'relative' },
+    // A wash under the blur, matching the tab bar's glass treatment.
+    backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.glass },
+    glass: StyleSheet.absoluteFillObject,
   });

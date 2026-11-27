@@ -44,6 +44,7 @@ import { useActionSheet } from '../../src/components/ActionSheetProvider.js';
 import { KeyboardSafe } from '../../src/components/KeyboardSafe.js';
 import { toScreenY, windowTopFor } from '../../src/keyboardInset.js';
 import { FadeSlideIn } from '../../src/components/motion.js';
+import { useTabBarScroll } from '../../src/components/TabBarScroll.js';
 import {
   Banner,
   Button,
@@ -149,6 +150,7 @@ export default function PlanScreen() {
   const userId = useCurrentUserId();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { onScroll: onTabBarScroll } = useTabBarScroll();
 
   // Every plan the user has, each shown as a group under its own title. The calendar schedules
   // workouts from all of them, so `days` is every group's workouts in screen order.
@@ -719,6 +721,7 @@ export default function PlanScreen() {
         scrollEventThrottle={16}
         onScroll={(event) => {
           scrollY.current = event.nativeEvent.contentOffset.y;
+          onTabBarScroll(event);
         }}
         onLayout={() => {
           scrollRef.current

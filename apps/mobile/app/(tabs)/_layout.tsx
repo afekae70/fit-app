@@ -7,6 +7,7 @@ import { Barbell, CalendarBlank, ChartBar, House, type Icon } from 'phosphor-rea
 
 import { SwipeBetweenTabs } from '../../src/components/SwipeBetweenTabs.js';
 import { TabBar } from '../../src/components/TabBar.js';
+import { TabBarScrollProvider } from '../../src/components/TabBarScroll.js';
 import { useTheme } from '../../src/ThemeProvider.js';
 import { radius, shadow, type ColorPalette } from '../../src/theme.js';
 
@@ -109,6 +110,7 @@ export default function TabsLayout() {
 
   return (
     <SwipeBetweenTabs>
+      <TabBarScrollProvider>
       <Tabs
         // The bar is ours: one pill that travels to the chosen tab, rather than a highlight
         // fading in behind it. See TabBar.
@@ -152,6 +154,7 @@ export default function TabsLayout() {
           options={{ title: t('tabs.progress'), tabBarIcon: icon(ChartBar) }}
         />
       </Tabs>
+      </TabBarScrollProvider>
     </SwipeBetweenTabs>
   );
 }
