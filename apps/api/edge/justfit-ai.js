@@ -5698,7 +5698,25 @@ var EXERCISE_SEED = [
   { nameEn: "Medicine Ball Slam", nameHe: "הטחת כדור כוח", primaryMuscle: "core", secondaryMuscles: ["lats", "front_delts"], movementPattern: "core", equipmentSlug: "medicine_ball" },
   { nameEn: "Elliptical", nameHe: "אליפטיקל", primaryMuscle: "cardio", movementPattern: "cardio", equipmentSlug: "elliptical", loadType: "time" },
   { nameEn: "Jumping Jacks", nameHe: "קפיצות פיסוק", primaryMuscle: "cardio", movementPattern: "cardio", equipmentSlug: "none", loadType: "time" },
-  { nameEn: "High Knees", nameHe: "ריצה במקום עם הרמת ברכיים", primaryMuscle: "cardio", secondaryMuscles: ["quads"], movementPattern: "cardio", equipmentSlug: "none", loadType: "time" }
+  { nameEn: "High Knees", nameHe: "ריצה במקום עם הרמת ברכיים", primaryMuscle: "cardio", secondaryMuscles: ["quads"], movementPattern: "cardio", equipmentSlug: "none", loadType: "time" },
+  /* --------------------------------------------------- expansion: owner's requests, 2026-11-27 */
+  { nameEn: "Incline Bench Overhead Cable Curl", nameHe: "כפיפת מרפקים מעל הראש בספסל בשיפוע חיובי בכבלים", primaryMuscle: "biceps", movementPattern: "isolation", equipmentSlug: "cable_machine" },
+  { nameEn: "Overhead Cable Curl", nameHe: "כפיפת מרפקים בכבלים עליונים", primaryMuscle: "biceps", movementPattern: "isolation", equipmentSlug: "cable_machine" },
+  { nameEn: "Close-Grip EZ Bar Curl", nameHe: "כפיפת מרפקים במוט EZ באחיזה צרה", primaryMuscle: "biceps", secondaryMuscles: ["forearms"], movementPattern: "isolation", equipmentSlug: "ez_bar" },
+  { nameEn: "Decline Dumbbell Bench Press", nameHe: "לחיצת חזה בשיפוע שלילי במשקולות", primaryMuscle: "chest", secondaryMuscles: ["triceps"], movementPattern: "horizontal_push", equipmentSlug: "dumbbell" },
+  { nameEn: "Decline Dumbbell Fly", nameHe: "פרפר בשיפוע שלילי במשקולות", primaryMuscle: "chest", movementPattern: "isolation", equipmentSlug: "dumbbell" },
+  { nameEn: "Incline Cable Fly", nameHe: "פרפר בכבלים בשיפוע", primaryMuscle: "chest", secondaryMuscles: ["front_delts"], movementPattern: "isolation", equipmentSlug: "cable_machine" },
+  { nameEn: "Incline Cable Chest Press", nameHe: "לחיצת חזה בכבלים בשיפוע", primaryMuscle: "chest", secondaryMuscles: ["front_delts", "triceps"], movementPattern: "horizontal_push", equipmentSlug: "cable_machine" },
+  { nameEn: "Seated Cable Shoulder Press", nameHe: "לחיצת כתפיים בכבלים בישיבה", primaryMuscle: "front_delts", secondaryMuscles: ["side_delts", "triceps"], movementPattern: "vertical_push", equipmentSlug: "cable_machine" },
+  { nameEn: "Smith Machine Upright Row", nameHe: "חתירה זקופה בסמית", primaryMuscle: "side_delts", secondaryMuscles: ["traps"], movementPattern: "isolation", equipmentSlug: "smith_machine" },
+  { nameEn: "Reverse-Grip Barbell Row", nameHe: "חתירה במוט באחיזה הפוכה", primaryMuscle: "mid_back", secondaryMuscles: ["lats", "biceps"], movementPattern: "horizontal_pull", equipmentSlug: "barbell" },
+  { nameEn: "Kneeling Cable Triceps Extension", nameHe: "פשיטת מרפקים בכבל בכריעה", primaryMuscle: "triceps", movementPattern: "isolation", equipmentSlug: "cable_machine" },
+  { nameEn: "Incline Cable Triceps Extension", nameHe: "פשיטת מרפקים בכבל בספסל בשיפוע", primaryMuscle: "triceps", movementPattern: "isolation", equipmentSlug: "cable_machine" },
+  { nameEn: "Incline Skull Crusher", nameHe: "סקול קראשר בספסל בשיפוע", primaryMuscle: "triceps", movementPattern: "isolation", equipmentSlug: "barbell" },
+  { nameEn: "Smith Machine Close-Grip Bench Press", nameHe: "לחיצת חזה צרה בסמית", primaryMuscle: "triceps", secondaryMuscles: ["chest"], movementPattern: "horizontal_push", equipmentSlug: "smith_machine" },
+  { nameEn: "Narrow-Stance Leg Press", nameHe: "לחיצת רגליים ברגליים צמודות", primaryMuscle: "quads", secondaryMuscles: ["glutes"], movementPattern: "squat", equipmentSlug: "leg_press" },
+  { nameEn: "Cable Reverse Crunch", nameHe: "כפיפות בטן הפוכות בכבל", primaryMuscle: "core", movementPattern: "core", equipmentSlug: "cable_machine" },
+  { nameEn: "Seated Knee Tuck", nameHe: "קירוב ברכיים לחזה בישיבה", primaryMuscle: "core", movementPattern: "core", equipmentSlug: "none", loadType: "bodyweight" }
 ];
 var PRIORITY = [
   "chest",

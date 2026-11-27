@@ -131,6 +131,10 @@
     "app_name_en": "Cable Hip Adduction",
     "name_he": "קירוב ירך בפולי"
   },
+  "Cable_Incline_Triceps_Extension": {
+    "app_name_en": "Incline Cable Triceps Extension",
+    "name_he": "פשיטת מרפקים בכבל בספסל בשיפוע"
+  },
   "Cable_One_Arm_Tricep_Extension": {
     "app_name_en": "Single-Arm Cable Pushdown",
     "name_he": "פשיטת מרפקים בכבל יד יד"
@@ -142,6 +146,10 @@
   "Cable_Rear_Delt_Fly": {
     "app_name_en": "Cable Rear Delt Fly",
     "name_he": "פרפר אחורי בכבל"
+  },
+  "Cable_Reverse_Crunch": {
+    "app_name_en": "Cable Reverse Crunch",
+    "name_he": "כפיפות בטן הפוכות בכבל"
   },
   "Cable_Rope_Overhead_Triceps_Extension": {
     "app_name_en": "Overhead Cable Extension",
@@ -179,6 +187,10 @@
     "app_name_en": "Close-Grip Bench Press",
     "name_he": "לחיצת חזה באחיזה צרה"
   },
+  "Close-Grip_EZ_Bar_Curl": {
+    "app_name_en": "Close-Grip EZ Bar Curl",
+    "name_he": "כפיפת מרפקים במוט EZ באחיזה צרה"
+  },
   "Close-Grip_Front_Lat_Pulldown": {
     "app_name_en": "Close-Grip Lat Pulldown",
     "name_he": "פול דאון עליון באחיזה צרה"
@@ -210,6 +222,14 @@
   "Decline_Crunch": {
     "app_name_en": "Decline Crunch",
     "name_he": "כפיפות בטן בספסל שיפוע"
+  },
+  "Decline_Dumbbell_Bench_Press": {
+    "app_name_en": "Decline Dumbbell Bench Press",
+    "name_he": "לחיצת חזה בשיפוע שלילי במשקולות"
+  },
+  "Decline_Dumbbell_Flyes": {
+    "app_name_en": "Decline Dumbbell Fly",
+    "name_he": "פרפר בשיפוע שלילי במשקולות"
   },
   "Decline_Push-Up": {
     "app_name_en": "Decline Push-up",
@@ -359,6 +379,18 @@
     "app_name_en": "Back Extension",
     "name_he": "פשיטת גב"
   },
+  "Incline_Barbell_Triceps_Extension": {
+    "app_name_en": "Incline Skull Crusher",
+    "name_he": "סקול קראשר בספסל בשיפוע"
+  },
+  "Incline_Cable_Chest_Press": {
+    "app_name_en": "Incline Cable Chest Press",
+    "name_he": "לחיצת חזה בכבלים בשיפוע"
+  },
+  "Incline_Cable_Flye": {
+    "app_name_en": "Incline Cable Fly",
+    "name_he": "פרפר בכבלים בשיפוע"
+  },
   "Incline_Dumbbell_Curl": {
     "app_name_en": "Incline Dumbbell Curl",
     "name_he": "כפיפת מרפקים בשיפוע"
@@ -403,6 +435,10 @@
     "app_name_en": "Kneeling Cable Oblique Crunch",
     "name_he": "כפיפת בטן בכבל עם סיבוב"
   },
+  "Kneeling_Cable_Triceps_Extension": {
+    "app_name_en": "Kneeling Cable Triceps Extension",
+    "name_he": "פשיטת מרפקים בכבל בכריעה"
+  },
   "Kneeling_Single-Arm_High_Pulley_Row": {
     "app_name_en": "Kneeling Single-Arm High Cable Row",
     "name_he": "חתירה מכבל עליון יד יד בכריעה"
@@ -422,6 +458,10 @@
   "Leg_Press": {
     "app_name_en": "Leg Press",
     "name_he": "לחיצת רגליים"
+  },
+  "Leg_Pull-In": {
+    "app_name_en": "Seated Knee Tuck",
+    "name_he": "קירוב ברכיים לחזה בישיבה"
   },
   "Leverage_Chest_Press": {
     "app_name_en": "Machine Chest Press",
@@ -479,6 +519,10 @@
     "app_name_en": "Muscle-Up",
     "name_he": "מאסל אפ"
   },
+  "Narrow_Stance_Leg_Press": {
+    "app_name_en": "Narrow-Stance Leg Press",
+    "name_he": "לחיצת רגליים ברגליים צמודות"
+  },
   "Oblique_Crunches": {
     "app_name_en": "Oblique Crunch",
     "name_he": "כפיפות בטן אלכסוניות"
@@ -530,6 +574,10 @@
   "One_Arm_Supinated_Dumbbell_Triceps_Extension": {
     "app_name_en": "Single-Arm Lying Dumbbell Extension",
     "name_he": "פשיטת מרפקים בשכיבה עם דמבל יד יד"
+  },
+  "Overhead_Cable_Curl": {
+    "app_name_en": "Overhead Cable Curl",
+    "name_he": "כפיפת מרפקים בכבלים עליונים"
   },
   "Overhead_Slam": {
     "app_name_en": "Medicine Ball Slam",
@@ -607,6 +655,10 @@
     "app_name_en": "Reverse Crunch",
     "name_he": "כפיפות בטן הפוכות"
   },
+  "Reverse_Grip_Bent-Over_Rows": {
+    "app_name_en": "Reverse-Grip Barbell Row",
+    "name_he": "חתירה במוט באחיזה הפוכה"
+  },
   "Reverse_Grip_Triceps_Pushdown": {
     "app_name_en": "Reverse-Grip Tricep Pushdown",
     "name_he": "פשיטת מרפקים בכבל באחיזה הפוכה"
@@ -654,6 +706,10 @@
   "Seated_Cable_Rows": {
     "app_name_en": "Seated Cable Row",
     "name_he": "חתירה בכבל בישיבה"
+  },
+  "Seated_Cable_Shoulder_Press": {
+    "app_name_en": "Seated Cable Shoulder Press",
+    "name_he": "לחיצת כתפיים בכבלים בישיבה"
   },
   "Seated_Calf_Raise": {
     "app_name_en": "Seated Calf Raise",
@@ -715,6 +771,10 @@
     "app_name_en": "Smith Machine Calf Raise",
     "name_he": "הרמת עקבים בסמית"
   },
+  "Smith_Machine_Close-Grip_Bench_Press": {
+    "app_name_en": "Smith Machine Close-Grip Bench Press",
+    "name_he": "לחיצת חזה צרה בסמית"
+  },
   "Smith_Machine_Incline_Bench_Press": {
     "app_name_en": "Smith Machine Incline Press",
     "name_he": "לחיצת חזה בשיפוע בסמית"
@@ -726,6 +786,10 @@
   "Smith_Machine_Squat": {
     "app_name_en": "Smith Machine Squat",
     "name_he": "סקוואט בסמית"
+  },
+  "Smith_Machine_Upright_Row": {
+    "app_name_en": "Smith Machine Upright Row",
+    "name_he": "חתירה זקופה בסמית"
   },
   "Spider_Curl": {
     "app_name_en": "Spider Curl",

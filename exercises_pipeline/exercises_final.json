@@ -5272,7 +5272,7 @@
   {
     "id": "Cable_Incline_Triceps_Extension",
     "name_en": "Cable Incline Triceps Extension",
-    "name_he": "פשיטת מרפקים בפולי על ספסל בשיפוע",
+    "name_he": "פשיטת מרפקים בכבל בספסל בשיפוע",
     "instructions_en": [
       "Lie on incline an bench facing away from a high pulley machine that has a straight bar attachment on it.",
       "Grasp the straight bar attachment overhead with a pronated (overhand; palms down) narrow grip (less than shoulder width) and keep your elbows tucked in to your sides. Your upper arms should create around a 25 degree angle when measured from the floor.",
@@ -5608,7 +5608,7 @@
   {
     "id": "Cable_Reverse_Crunch",
     "name_en": "Cable Reverse Crunch",
-    "name_he": "כפיפת בטן הפוכה בפולי",
+    "name_he": "כפיפות בטן הפוכות בכבל",
     "instructions_en": [
       "Connect an ankle strap attachment to a low pulley cable and position a mat on the floor in front of it.",
       "Sit down with your feet toward the pulley and attach the cable to your ankles.",
@@ -8915,7 +8915,7 @@
   {
     "id": "Decline_Dumbbell_Bench_Press",
     "name_en": "Decline Dumbbell Bench Press",
-    "name_he": "לחיצת חזה עם משקולות יד בשיפוע שלילי",
+    "name_he": "לחיצת חזה בשיפוע שלילי במשקולות",
     "instructions_en": [
       "Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.",
       "Once you are laying down, move the dumbbells in front of you at shoulder width.",
@@ -8964,7 +8964,7 @@
   {
     "id": "Decline_Dumbbell_Flyes",
     "name_en": "Decline Dumbbell Flyes",
-    "name_he": "פרפר עם משקולות יד בשיפוע שלילי",
+    "name_he": "פרפר בשיפוע שלילי במשקולות",
     "instructions_en": [
       "Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.",
       "Once you are laying down, move the dumbbells in front of you at shoulder width. The palms of the hands should be facing each other and the arms should be perpendicular to the floor and fully extended. This will be your starting position.",
@@ -15043,7 +15043,7 @@
   {
     "id": "Incline_Barbell_Triceps_Extension",
     "name_en": "Incline Barbell Triceps Extension",
-    "name_he": "פשיטת מרפקים במוט על ספסל בשיפוע",
+    "name_he": "סקול קראשר בספסל בשיפוע",
     "instructions_en": [
       "Hold a barbell with an overhand grip (palms down) that is a little closer together than shoulder width.",
       "Lie back on an incline bench set at any angle between 45-75-degrees.",
@@ -15141,7 +15141,7 @@
   {
     "id": "Incline_Cable_Chest_Press",
     "name_en": "Incline Cable Chest Press",
-    "name_he": "לחיצת חזה בפולי בשיפוע",
+    "name_he": "לחיצת חזה בכבלים בשיפוע",
     "instructions_en": [
       "Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 45 degrees to the body, with your head and chest up. The elbows should be bent to about 90 degrees. This will be your starting position.",
       "Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.",
@@ -15184,7 +15184,7 @@
   {
     "id": "Incline_Cable_Flye",
     "name_en": "Incline Cable Flye",
-    "name_he": "פרפר בכבלים על ספסל בשיפוע",
+    "name_he": "פרפר בכבלים בשיפוע",
     "instructions_en": [
       "To get yourself into the starting position, set the pulleys at the floor level (lowest level possible on the machine that is below your torso).",
       "Place an incline bench (set at 45 degrees) in between the pulleys, select a weight on each one and grab a pulley on each hand.",
@@ -18642,7 +18642,7 @@
   {
     "id": "Leg_Pull-In",
     "name_en": "Leg Pull-In",
-    "name_he": "קירוב ברכיים לחזה",
+    "name_he": "קירוב ברכיים לחזה בישיבה",
     "instructions_en": [
       "Lie on an exercise mat with your legs extended and your hands either palms facing down next to you or under your glutes. Tip: My preference is with the hands next to me. This will be your starting position.",
       "Bend your knees and pull your upper thighs into your midsection as you breathe out. Continue the motion until your knees are around chest level. Contract your abs as you execute this movement and hold for a second at the top. Tip: As you perform the motion, the lower legs (calves) should always remain parallel to the floor.",
@@ -21244,7 +21244,7 @@
   {
     "id": "Narrow_Stance_Leg_Press",
     "name_en": "Narrow Stance Leg Press",
-    "name_he": "לחיצת רגליים בעמידה צרה",
+    "name_he": "לחיצת רגליים ברגליים צמודות",
     "instructions_en": [
       "Using a leg press machine, sit down on the machine and place your legs on the platform directly in front of you at a less-than-shoulder-width narrow stance with the toes slightly pointed out. Your feet should be around 3 inches or less apart. Tip: Keep your head up at all times and also maintain the back on the pad at all times.",
       "Lower the safety bars holding the weighted platform in place and press the platform all the way up until your legs are fully extended in front of you. Tip: Make sure that you do not lock your knees. Your torso and the legs should make a perfect 90-degree angle. This will be your starting position.",
@@ -26622,7 +26622,7 @@
   {
     "id": "Reverse_Grip_Bent-Over_Rows",
     "name_en": "Reverse Grip Bent-Over Rows",
-    "name_he": "חתירה בהטיה באחיזה הפוכה",
+    "name_he": "חתירה במוט באחיזה הפוכה",
     "instructions_en": [
       "Stand erect while holding a barbell with a supinated grip (palms facing up).",
       "Bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The barbell should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.",
@@ -28246,7 +28246,7 @@
   {
     "id": "Seated_Cable_Shoulder_Press",
     "name_en": "Seated Cable Shoulder Press",
-    "name_he": "לחיצת כתפיים בפולי בישיבה",
+    "name_he": "לחיצת כתפיים בכבלים בישיבה",
     "instructions_en": [
       "Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 90 degrees to the body, with your head and chest up. The elbows should also be bent to about 90 degrees. This will be your starting position.",
       "Begin by extending through the elbow, pressing the handles together above your head.",
@@ -31453,7 +31453,7 @@
   {
     "id": "Smith_Machine_Close-Grip_Bench_Press",
     "name_en": "Smith Machine Close-Grip Bench Press",
-    "name_he": "לחיצת חזה צרה בסמית'",
+    "name_he": "לחיצת חזה צרה בסמית",
     "instructions_en": [
       "Place a flat bench underneath the smith machine. Place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Once the weight you need is selected, lie down on the flat bench. Using a close and pronated grip (palms facing forward) that is around shoulder width, unlock the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.",
       "As you breathe in, come down slowly until you feel the bar on your middle chest. Tip: Make sure that as opposed to a regular bench press, you keep the elbows close to the torso at all times in order to maximize triceps involvement.",
@@ -32017,7 +32017,7 @@
   {
     "id": "Smith_Machine_Upright_Row",
     "name_en": "Smith Machine Upright Row",
-    "name_he": "חתירה זקופה בסמית'",
+    "name_he": "חתירה זקופה בסמית",
     "instructions_en": [
       "To begin, set the bar on the smith machine to a height that is around the middle of your thighs. Once the correct height is chosen and the bar is loaded, grasp the bar using a pronated (palms forward) grip that is shoulder width apart. You may need some wrist wraps if using a significant amount of weight.",
       "Lift the barbell up and fully extend your arms with your back straight. There should be a slight bend at the elbows. This is the starting position.",
