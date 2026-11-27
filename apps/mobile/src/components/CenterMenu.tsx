@@ -24,11 +24,12 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, StyleSheet, type ViewStyle } from 'react-native';
+import { Animated, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 import { router } from 'expo-router';
 import { Barbell, ForkKnife, Plus, Scales, type Icon } from 'phosphor-react-native';
 
 import { Pressable } from './Pressable.js';
+import { Text } from './Text.js';
 import { useReduceMotion } from './motion.js';
 import { useCurrentUserId } from '../auth/CurrentUserProvider.js';
 import { getTodayWorkout } from '../db/home.js';
@@ -93,9 +94,9 @@ export function CenterMenu({
   };
 
   const actions: { key: string; label: string; Glyph: Icon; onPress: () => void }[] = [
-    { key: 'workout', label: t('tabs.workout'), Glyph: Barbell, onPress: startWorkout },
-    { key: 'metrics', label: t('menu.metrics'), Glyph: Scales, onPress: go('/metrics') },
-    { key: 'food', label: t('menu.food'), Glyph: ForkKnife, onPress: go('/food') },
+    { key: 'workout', label: t('quick.startWorkout'), Glyph: Barbell, onPress: startWorkout },
+    { key: 'food', label: t('quick.logFood'), Glyph: ForkKnife, onPress: go('/food') },
+    { key: 'metrics', label: t('quick.weighIn'), Glyph: Scales, onPress: go('/metrics') },
   ];
 
   const scrimOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] });
@@ -133,7 +134,7 @@ export function CenterMenu({
           onPress={toggle}
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
-          accessibilityLabel={t('tabs.workout')}
+          accessibilityLabel={t('quick.open')}
           style={s.button}
         >
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
@@ -181,9 +182,10 @@ function SpeedDialItem({
         }}
         accessibilityRole="button"
         accessibilityLabel={action.label}
-        style={s.itemCircle}
+        style={s.itemPill}
       >
-        <Glyph size={22} color={accent} weight="regular" />
+        <Glyph size={20} color={accent} weight="regular" />
+        <Text style={s.itemLabel}>{action.label}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -198,11 +200,12 @@ const useStyles = (colors: ColorPalette) =>
         dock: ViewStyle;
         button: ViewStyle;
         itemWrap: ViewStyle;
-        itemCircle: ViewStyle;
+        itemPill: ViewStyle;
+        itemLabel: TextStyle;
       }>({
         // Black in either theme — a dim, not a surface — so a literal is correct here.
         scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
-        dock: { position: 'absolute', insetInlineStart: 0, insetInlineEnd: 0, alignItems: 'center', gap: 14 },
+        dock: { position: 'absolute', insetInlineStart: 0, insetInlineEnd: 0, alignItems: 'center', gap: 10 },
         button: {
           width: BTN,
           height: BTN,
@@ -210,20 +213,28 @@ const useStyles = (colors: ColorPalette) =>
           backgroundColor: colors.accent,
           alignItems: 'center',
           justifyContent: 'center',
-          ...shadow(colors.shadow).floating,
+          // A glow in its own colour rather than a dark drop: the one lit thing on the bar.
+          shadowColor: colors.accent,
+          shadowOpacity: 0.45,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 8 },
+          elevation: 10,
         },
         itemWrap: { borderRadius: radius.pill },
-        itemCircle: {
-          width: 48,
-          height: 48,
+        // A labelled pill, icon and words: three actions read faster by name than by glyph.
+        itemPill: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          paddingVertical: 10,
+          paddingHorizontal: 16,
           borderRadius: radius.pill,
           backgroundColor: colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
           borderWidth: 1,
-          borderColor: colors.glassEdge,
+          borderColor: colors.border,
           ...shadow(colors.shadow).card,
         },
+        itemLabel: { color: colors.text, fontSize: 14, fontWeight: '500' },
       }),
     [colors],
   );

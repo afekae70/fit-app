@@ -48,6 +48,12 @@ export const he = {
     plan: 'תוכנית',
     progress: 'התקדמות',
   },
+  quick: {
+    open: 'פעולה מהירה',
+    startWorkout: 'התחל אימון',
+    logFood: 'רשום אוכל',
+    weighIn: 'שקילה',
+  },
   progress: {
     title: 'התקדמות',
     byWorkout: 'ההתקדמות לפי אימון',

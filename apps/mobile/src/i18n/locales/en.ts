@@ -54,6 +54,12 @@ export const en = {
     plan: 'Plan',
     progress: 'Progress',
   },
+  quick: {
+    open: 'Quick action',
+    startWorkout: 'Start workout',
+    logFood: 'Log food',
+    weighIn: 'Weigh in',
+  },
   progress: {
     title: 'Progress',
     byWorkout: 'Progress by workout',

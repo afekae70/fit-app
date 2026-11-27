@@ -53,7 +53,7 @@ import { CenterMenu } from './CenterMenu.js';
 import { useTabBarScroll } from './TabBarScroll.js';
 import { hapticLight } from '../haptics.js';
 import { useTheme } from '../ThemeProvider.js';
-import { radius, shadow, type ColorPalette } from '../theme.js';
+import { radius, type ColorPalette } from '../theme.js';
 
 /** The glyph for each route, by the file name the route comes from. */
 const GLYPHS: Record<string, Icon> = {
@@ -70,7 +70,9 @@ const NOTCH_RADIUS = 34;
 const NOTCH_DEPTH = 32;
 const NOTCH_SHOULDER = 16;
 /** The gap in the row the notch sits in: wide enough that no label runs under its curve. */
-const NOTCH_GAP = 2 * (NOTCH_RADIUS + NOTCH_SHOULDER) - 8;
+const NOTCH_GAP = 84;
+/** Room under the slab for its drawn shadow. */
+const SHADOW_ROOM = 14;
 
 /**
  * The slab's outline for a given width: a full pill, its top edge dipping into the notch at the
@@ -121,10 +123,14 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       {barWidth > 0 ? (
         <Svg
           width={barWidth}
-          height={BAR_HEIGHT}
-          style={StyleSheet.absoluteFill}
+          height={BAR_HEIGHT + SHADOW_ROOM}
+          style={s.slab}
           pointerEvents="none"
         >
+          {/* A soft shadow under the slab, drawn: Android casts none for a view with no
+              background, and iOS's would not follow the notch any better. */}
+          <Path d={notchedSlabPath(barWidth)} fill={colors.shadow} fillOpacity={0.18} translateY={10} />
+          <Path d={notchedSlabPath(barWidth)} fill={colors.shadow} fillOpacity={0.22} translateY={4} />
           <Path
             d={notchedSlabPath(barWidth)}
             fill={colors.surface}
@@ -222,6 +228,7 @@ const createStyles = (colors: ColorPalette) =>
   StyleSheet.create<{
     bar: ViewStyle;
     notchGap: ViewStyle;
+    slab: ViewStyle;
     pill: ViewStyle;
     tab: ViewStyle;
     label: TextStyle;
@@ -234,20 +241,18 @@ const createStyles = (colors: ColorPalette) =>
       flexDirection: 'row',
       alignItems: 'center',
       // No fill, border or clip of its own: the slab is the SVG path, which a box cannot follow
-      // into the notch. The shadow is iOS's, which follows the drawn shape; Android has no
-      // elevation for a view with no background, and the slab's edge stands in for it there.
-      ...shadow(colors.shadow).floating,
-      elevation: 0,
+      // into the notch, and its shadow is drawn with it.
     },
     notchGap: { width: NOTCH_GAP },
+    slab: { position: 'absolute', top: 0, start: 0 },
     // Inset from its own tab rather than sized in pixels: the four share the bar evenly at any
     // width, and the pill simply takes whatever share its tab was given.
     pill: {
       position: 'absolute',
-      top: 5,
-      bottom: 5,
-      start: 6,
-      end: 6,
+      top: 7,
+      bottom: 7,
+      start: 4,
+      end: 4,
       borderRadius: radius.pill,
       backgroundColor: colors.accentSoft,
     },
