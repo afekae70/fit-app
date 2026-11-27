@@ -57,6 +57,15 @@ import { Text } from './Text.js';
 import { Banner, Button, Hint } from './ui.js';
 
 /** Each line of the review, with the picture that says what it is about before it is read. */
+/**
+ * The right-to-left mark, put at the head of each Hebrew line. Android decides a paragraph's
+ * direction from its first strong character, so a line the model opened with a number or an
+ * English word ("3 אימונים", "RDL ...") was laid out left to right and its punctuation landed on
+ * the wrong side. The mark makes every line read as Hebrew from its first character. Built from
+ * its code point so the source shows what it is.
+ */
+const RLM = String.fromCharCode(0x200f);
+
 const PART_ICON: Record<Exclude<ReviewPart, 'tip' | 'good' | 'bad'>, Icon> = {
   training: Barbell,
   food: ForkKnife,
@@ -147,13 +156,14 @@ export function CoachWeekNote({
   if (aiAge !== 'adult' || state.kind === 'loading' || state.kind === 'none') return null;
 
   /**
-   * A review written in its five lines reads as five rows, each behind its icon, and the tip on
+   * A review written in its tagged lines reads as rows, each behind its icon, and the tip on
    * its own, set apart: the one line meant to be acted on. One written any other way — before the
    * lines existed — is shown whole.
    */
+  const rtl = (line: string) => (i18n.language === 'he' ? `${RLM}${line}` : line);
   const renderReview = (text: string) => {
     const parts = parseReview(text);
-    if (!parts) return <Text style={styles.text}>{text}</Text>;
+    if (!parts) return <Text style={styles.text}>{rtl(text)}</Text>;
     return (
       <View style={styles.parts}>
         {/* The week's best and worst first, each in its own box: the two things to read even
@@ -165,7 +175,7 @@ export function CoachWeekNote({
               <Text style={[styles.partLabel, { color: colors.accent }]}>
                 {t('weekSummary.part_good')}
               </Text>
-              <Text style={styles.partLine}>{parts.good}</Text>
+              <Text style={styles.partLine}>{rtl(parts.good)}</Text>
             </View>
           </View>
         ) : null}
@@ -176,7 +186,7 @@ export function CoachWeekNote({
               <Text style={[styles.partLabel, { color: colors.warning }]}>
                 {t('weekSummary.part_bad')}
               </Text>
-              <Text style={styles.partLine}>{parts.bad}</Text>
+              <Text style={styles.partLine}>{rtl(parts.bad)}</Text>
             </View>
           </View>
         ) : null}
@@ -189,7 +199,7 @@ export function CoachWeekNote({
               <PartIcon size={18} color={colors.accent} weight="bold" />
               <View style={styles.partText}>
                 <Text style={styles.partLabel}>{t(`weekSummary.part_${part}`)}</Text>
-                <Text style={styles.partLine}>{line}</Text>
+                <Text style={styles.partLine}>{rtl(line)}</Text>
               </View>
             </View>
           );
@@ -199,7 +209,7 @@ export function CoachWeekNote({
             <Lightbulb size={18} color={colors.bg} weight="fill" />
             <View style={styles.partText}>
               <Text style={styles.tipLabel}>{t('weekSummary.part_tip')}</Text>
-              <Text style={styles.tipLine}>{parts.tip}</Text>
+              <Text style={styles.tipLine}>{rtl(parts.tip)}</Text>
             </View>
           </View>
         ) : null}

@@ -38,39 +38,42 @@ import { streamCoachChat } from './stream.js';
 
 export const REVIEW_EVERY_DAYS = 7;
 
-/** Never shown. English, like every instruction to the model; the reply's language is the digest's. */
+/** Never shown. English, like every instruction to the model; the reply's language is named in it. */
 /*
- * Easy to read, and explained (the owner, 2026-11-14: first "comfortable to read, simple to
- * understand, with every summary that is needed, including a tip for next week", then "with a lot
- * of explanation about the good things and the bad things"). So sections, each opening with a
- * fixed tag the phone splits on (`parseReview`): what went well and what did not, each explained;
- * a few sentences on each subject, the good and the bad of it; and the tip, with its reason. The
- * tags are English and fixed; the words after them are in the reader's language.
+ * Short and to the point, in the reader's language by name (the owner, 2026-11-27: "in Hebrew,
+ * RTL, and short and to the point"). The 2026-11-14 version asked for two or three sentences a
+ * section with "a lot of explanation", which read as too long, and said only "the language of
+ * the digest", which let the model answer in English. Now: the same seven tags the phone splits
+ * on (`parseReview`), one short sentence each with its number, a section with no data left out
+ * rather than filled with "no data", and the language said outright.
  *
  * The week's numbers are sent with it (`weekFacts`), worked out by the app as the summary screen
  * shows them, and the model is told to use those: the water goal in particular is in nothing else
  * the coach receives.
  */
-const TRIGGER_MESSAGE =
-  'Write my weekly review in exactly these seven sections, in this order. Start each section on ' +
-  'a new line with its tag in English capitals followed by a colon; write everything after the ' +
-  'tag in the language of the digest:\n' +
-  'GOOD: the two or three best things about my week, each with its number and why it matters.\n' +
-  'BAD: the two or three things that went wrong or need work, each with its number and why it ' +
-  'matters.\n' +
-  'TRAINING: two or three sentences: what progressed and what stalled or went down, and what that ' +
-  'means.\n' +
-  'FOOD: two or three sentences on calories and protein against my targets: what was good and ' +
-  'what was not.\n' +
-  'WATER: two or three sentences on how many days I reached my water goal and my average.\n' +
-  'WEIGHT: two or three sentences on my bodyweight and its change, and what it says about my ' +
-  'eating.\n' +
-  'TIP: one concrete, specific thing to do next week, and in one more sentence why.\n' +
-  'Use the numbers for the week given below — they are the ones on my screen — and the rest of ' +
-  'the digest for background. Write simply and clearly, like a coach talking to me. Where there ' +
-  'is truly no data for a section, say so in a sentence rather than guessing. Plain text only: no ' +
-  'markdown, no asterisks, no bullets, no emoji, no line breaks inside a section. Answer in text ' +
-  'and do not call a tool. No greeting and no questions back.';
+const LANGUAGE_NAME: Record<'he' | 'en', string> = { he: 'Hebrew', en: 'English' };
+
+/** The request for a review, with the reader's language named in it. */
+export function reviewTrigger(locale: 'he' | 'en'): string {
+  const language = LANGUAGE_NAME[locale];
+  return (
+    `Write my weekly review in ${language}, short and to the point: under 90 words in all. Use ` +
+    'these sections in this order, each on its own line, starting with its tag in English ' +
+    `capitals and a colon; everything after the tag is in ${language}:\n` +
+    'GOOD: the single best thing about my week, with its number.\n' +
+    'BAD: the single thing that most needs work, with its number.\n' +
+    'TRAINING: one short sentence on what progressed or stalled.\n' +
+    'FOOD: one short sentence on calories and protein against my targets.\n' +
+    'WATER: one short sentence on the days I reached my water goal.\n' +
+    'WEIGHT: one short sentence on my bodyweight change.\n' +
+    'TIP: one concrete thing to do next week and why, in one short sentence.\n' +
+    'At most 15 words a sentence. Leave a section out entirely when there is no data for it, ' +
+    'except TIP. Use the numbers for the week given below (they are the ones on my screen) and ' +
+    'the rest of the digest only for background. Talk to me directly, like a coach, in plain ' +
+    `everyday ${language}. Plain text only: no markdown, no asterisks, no bullets, no emoji. ` +
+    'Answer in text and do not call a tool. No greeting and no questions back.'
+  );
+}
 
 /**
  * The days a week's review may be written on: its Saturday, when it falls due, or the Sunday
@@ -219,8 +222,8 @@ export async function requestWeeklyReview({
           {
             role: 'user',
             content: facts
-              ? `${TRIGGER_MESSAGE}\n\nThe numbers for the week, worked out by the app:\n${facts}`
-              : TRIGGER_MESSAGE,
+              ? `${reviewTrigger(locale)}\n\nThe numbers for the week, worked out by the app:\n${facts}`
+              : reviewTrigger(locale),
           },
         ],
       },

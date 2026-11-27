@@ -285,3 +285,19 @@ describe('tidying what the model wrote', () => {
     expect(tidyReview('  \n \n')).toBe('');
   });
 });
+
+describe('reviewTrigger', () => {
+  it('names the reader language and keeps every tag the card splits on', async () => {
+    const { reviewTrigger, REVIEW_PARTS } = await import('./weeklyReview.js');
+    const he = reviewTrigger('he');
+    expect(he).toContain('in Hebrew');
+    expect(he).not.toContain('language of the digest');
+    for (const part of REVIEW_PARTS) expect(he).toContain(`${part.toUpperCase()}:`);
+    expect(reviewTrigger('en')).toContain('in English');
+  });
+
+  it('asks for a short review', async () => {
+    const { reviewTrigger } = await import('./weeklyReview.js');
+    expect(reviewTrigger('he')).toMatch(/under 90 words/);
+  });
+});
