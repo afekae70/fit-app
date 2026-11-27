@@ -23,6 +23,7 @@ import { Text } from '../../src/components/Text.js';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCurrentUserId } from '../../src/auth/CurrentUserProvider.js';
+import { ExerciseGuide } from '../../src/components/ExerciseGuide.js';
 import { ExerciseVisual } from '../../src/components/ExerciseVisual.js';
 import { Card, EmptyState, Hint, ScreenHeader, SectionTitle, SkeletonScreen } from '../../src/components/ui.js';
 import { getExecutor } from '../../src/db/provider.js';
@@ -136,6 +137,8 @@ export default function ExerciseRecordScreen() {
           </View>
         </View>
       </Card>
+
+      {seed ? <ExerciseGuide exercise={seed} name={name} /> : null}
 
       {sessions.length === 0 ? (
         <EmptyState icon={ChartLineUp} title={t('record.emptyTitle')} hint={t('record.emptyHint')} />

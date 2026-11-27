@@ -287,6 +287,11 @@ export const en = {
     trend: 'Trend',
     trendHint: 'The heaviest set of each workout, oldest to newest',
     sessionList: 'Every workout',
+    howTo: 'How to do it',
+    demoHint: 'Start and end positions, alternating',
+    demoLabel: 'Demonstration of {{name}}: start and end positions',
+    watchVideo: 'How-to video on YouTube',
+    watchVideoHint: 'Opens a YouTube search for this exercise',
   },
   workout: {
     heartRate: 'BPM',

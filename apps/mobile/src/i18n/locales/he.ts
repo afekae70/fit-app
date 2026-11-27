@@ -276,6 +276,11 @@ export const he = {
     trend: 'מגמה',
     trendHint: 'הסט הכבד ביותר בכל אימון, מהישן לחדש',
     sessionList: 'כל האימונים',
+    howTo: 'איך מבצעים',
+    demoHint: 'תנוחת התחלה ותנוחת סיום, לסירוגין',
+    demoLabel: 'הדגמה של {{name}}: תנוחת התחלה ותנוחת סיום',
+    watchVideo: 'סרטון הסבר ב-YouTube',
+    watchVideoHint: 'פותח חיפוש של התרגיל ב-YouTube',
   },
   workout: {
     heartRate: 'דופק',
