@@ -1,48 +1,40 @@
 /**
- * The floating bar at the bottom: four tabs, the chosen one wearing a filled pill.
+ * The floating bar at the bottom: four tabs and the "+" in the middle. The chosen tab's glyph
+ * lifts out of the bar into a lit circle, and the bar's top edge dips into a curved notch under it.
  *
- * ## The pill lives inside its own tab
+ * Asked for by the owner on 2026-11-27 from a reel of tab-bar styles: 3 (a centre button), 5
+ * (hide on scroll, see TabBarScroll) and 7 (a curved notch, the active tab lifting into it). The
+ * notch belongs to the chosen tab, so the "+" sits inside the bar rather than raised in a notch of
+ * its own: a second notch around it would run into the first whenever a tab beside it is chosen.
  *
- * It used to be one pill that slid along the bar, and it was wrong twice. First it computed each
- * slot from the bar's width and flipped direction on `I18nManager.isRTL` — a flag this app leaves
- * false even in Hebrew, because the layout is mirrored with Yoga's `direction` instead — so it sat
- * under the last tab and slid off screen. Then it read each tab's `onLayout` frame, whose `x` is
- * measured from the row's own start edge: in Hebrew that is the right, while `translateX` moves
- * from the left, so the pill landed on Home while Progress was open. Measuring in window
- * coordinates was a third guess at the same question.
+ * ## The lift lives inside its own tab
  *
- * So the highlight is now a child of the tab it marks. There is no coordinate left to get wrong:
- * the pill is where its tab is, in any layout direction and at any screen width. It costs the
- * slide — a pill that travels cannot also be four pills — and that trade is worth making for the
- * one control whose entire job is to say, unambiguously, which of four screens you are on.
+ * The circle is a child of the tab it marks, as the old pill was, so it is wherever its tab is in
+ * any layout direction. The pill that came before it went wrong twice by computing positions — off
+ * `I18nManager.isRTL` (false in this app even in Hebrew; Yoga's `direction` mirrors the layout)
+ * and off `onLayout` frames (measured from the row's start edge, not from the left) — and nothing
+ * that a child can do is computed again here. It moves by transform and opacity on the native
+ * driver only, never a colour (CLAUDE.md, driver modes); the glyph's colour simply switches.
  *
- * It still moves: the pill springs up behind the glyph as its tab takes focus and fades as it
- * loses it. Transform and opacity only, so it stays on the native driver; nothing here animates
- * colour, which cannot go native and must never share a node with something that does.
+ * ## The notch is computed, and how
  *
- * ## The notch
+ * The notch is part of the slab, which is one SVG path, so its position has to be a number. It is
+ * worked out from the bar's width alone, never from a measurement: the tabs share the row evenly
+ * around the fixed gap the "+" sits in, so each centre is arithmetic, and the row is mirrored by
+ * the same rule the root layout uses (`isRtlLanguage`). It slides between tabs on a JS-driven value
+ * that feeds no style — only the path's numbers — so no node mixes drivers.
  *
- * The slab is drawn, not boxed: an SVG pill with a curved notch cut into the middle of its top
- * edge, and the raised "+" (CenterMenu) sitting in it (the owner, 2026-11-27, styles 3 and 7 of a
- * reel of tab bars). The middle of the row is a real gap the width of the notch, so the "+" has a
- * place of its own between the second and third tabs instead of being laid over their join.
+ * ## No glass
  *
- * It used to be frosted glass (`expo-blur` under a wash of the surface colour). A blur is a native
- * view that clips only to a rectangle with rounded corners, so it cannot follow a notch: it would
- * fill the cut-out with frosting and the shape would vanish. The slab is now nearly opaque
- * instead — what the heavy wash over the blur already was in practice, since at two thirds the
- * progress chart's violet bars read straight through it as a smear.
+ * The slab used to be frosted glass (`expo-blur`). A native blur clips only to a rounded rectangle,
+ * so it would fill the notch with frosting and the shape would vanish. The slab is nearly opaque
+ * instead, with its shadow drawn, since Android casts none for a view with no background.
  */
 
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  StyleSheet,
-  View,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Animated, Easing, StyleSheet, View, type TextStyle, type ViewStyle } from 'react-native';
 import { Pressable } from './Pressable.js';
 import { Text } from './Text.js';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -50,10 +42,13 @@ import Svg, { Path } from 'react-native-svg';
 import { Barbell, CalendarBlank, ChartBar, House, type Icon } from 'phosphor-react-native';
 
 import { CenterMenu } from './CenterMenu.js';
+import { BAR_HEIGHT, CENTER_GAP, notchedSlabPath, tabCenterX } from './tabBarGeometry.js';
+import { useReduceMotion } from './motion.js';
 import { useTabBarScroll } from './TabBarScroll.js';
 import { hapticLight } from '../haptics.js';
+import { isRtlLanguage, type Language } from '../i18n/index.js';
 import { useTheme } from '../ThemeProvider.js';
-import { radius, type ColorPalette } from '../theme.js';
+import { type ColorPalette } from '../theme.js';
 
 /** The glyph for each route, by the file name the route comes from. */
 const GLYPHS: Record<string, Icon> = {
@@ -63,174 +58,174 @@ const GLYPHS: Record<string, Icon> = {
   progress: ChartBar,
 };
 
-const BAR_HEIGHT = 64;
 const SIDE_MARGIN = 14;
-/** The notch: its radius around the "+", how deep it dips, and how far its shoulders run. */
-const NOTCH_RADIUS = 34;
-const NOTCH_DEPTH = 32;
-const NOTCH_SHOULDER = 16;
-/** The gap in the row the notch sits in: wide enough that no label runs under its curve. */
-const NOTCH_GAP = 84;
 /** Room under the slab for its drawn shadow. */
 const SHADOW_ROOM = 14;
-
-/**
- * The slab's outline for a given width: a full pill, its top edge dipping into the notch at the
- * centre. Symmetric, so it needs no flip for right-to-left.
- */
-export function notchedSlabPath(width: number, height = BAR_HEIGHT): string {
-  const r = height / 2;
-  const cx = width / 2;
-  const R = NOTCH_RADIUS;
-  const D = NOTCH_DEPTH;
-  const S = NOTCH_SHOULDER;
-  return [
-    `M ${r} 0`,
-    `L ${cx - R - S} 0`,
-    `C ${cx - R - 2} 0 ${cx - R + 2} ${D} ${cx} ${D}`,
-    `C ${cx + R - 2} ${D} ${cx + R + 2} 0 ${cx + R + S} 0`,
-    `L ${width - r} 0`,
-    `A ${r} ${r} 0 0 1 ${width - r} ${height}`,
-    `L ${r} ${height}`,
-    `A ${r} ${r} 0 0 1 ${r} 0`,
-    'Z',
-  ].join(' ');
-}
+/** The lifted circle, and how far its glyph rises: a little at rest, into the notch when chosen. */
+const ORB = 48;
+const ORB_REST = -8;
+const ORB_LIFTED = -30;
 
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useTheme();
-  const [barWidth, setBarWidth] = useState(0);
+  const { i18n } = useTranslation();
+  const reduceMotion = useReduceMotion();
   const s = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const barBottom = Math.max(insets.bottom, 10);
+  const rtl = isRtlLanguage(i18n.language as Language);
+  const count = state.routes.length;
 
-  // The whole bar — tabs and the raised "+" together — slides off as one. It translates down far
-  // enough to clear the button that overhangs its top edge; the scrim inside CenterMenu is left
-  // where it is, full-screen. Transform only, native-driven, so it never mixes drivers on a node.
+  const [barWidth, setBarWidth] = useState(0);
+  const [notchX, setNotchX] = useState<number | null>(null);
+  const notch = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const id = notch.addListener(({ value }) => setNotchX(value));
+    return () => notch.removeListener(id);
+  }, [notch]);
+
+  // Slide the notch to the chosen tab; jump there on the first draw and under reduced motion.
+  const target = barWidth > 0 ? tabCenterX(state.index, count, barWidth, rtl) : null;
+  useEffect(() => {
+    if (target === null) return;
+    if (notchX === null || reduceMotion) {
+      notch.setValue(target);
+      return;
+    }
+    Animated.timing(notch, {
+      toValue: target,
+      duration: 380,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false, // feeds the path's numbers, never a style
+    }).start();
+    // notchX is only read to tell the first draw apart; following it would restart every frame.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, reduceMotion, notch]);
+
+  // The whole bar — tabs and the "+" together — slides off as one. Transform only, native-driven.
   const { hidden } = useTabBarScroll();
   const translateY = hidden.interpolate({
     inputRange: [0, 1],
     outputRange: [0, barBottom + BAR_HEIGHT + 40],
   });
 
+  const path = barWidth > 0 && notchX !== null ? notchedSlabPath(barWidth, notchX) : null;
+
   return (
     <>
-    <Animated.View
-      style={[s.bar, { bottom: barBottom, height: BAR_HEIGHT, transform: [{ translateY }] }]}
-      onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
-    >
-      {/* The slab itself, notch and all. Drawn once the bar knows its width. */}
-      {barWidth > 0 ? (
-        <Svg
-          width={barWidth}
-          height={BAR_HEIGHT + SHADOW_ROOM}
-          style={s.slab}
-          pointerEvents="none"
-        >
-          {/* A soft shadow under the slab, drawn: Android casts none for a view with no
-              background, and iOS's would not follow the notch any better. */}
-          <Path d={notchedSlabPath(barWidth)} fill={colors.shadow} fillOpacity={0.18} translateY={10} />
-          <Path d={notchedSlabPath(barWidth)} fill={colors.shadow} fillOpacity={0.22} translateY={4} />
-          <Path
-            d={notchedSlabPath(barWidth)}
-            fill={colors.surface}
-            fillOpacity={0.97}
-            stroke={colors.glassEdge}
-            strokeWidth={1}
-          />
-        </Svg>
-      ) : null}
-
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key]!;
-        const label = typeof options.title === 'string' ? options.title : route.name;
-        const focused = state.index === index;
-        const Glyph = GLYPHS[route.name] ?? House;
-
-        return (
-          <Fragment key={route.key}>
-          {/* The notch's share of the row, between the second tab and the third. */}
-          {index === Math.ceil(state.routes.length / 2) ? <View style={s.notchGap} /> : null}
-          <Pressable
-            onPress={() => {
-              const event = navigation.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
-              if (focused || event.defaultPrevented) return;
-              void hapticLight();
-              navigation.navigate(route.name);
-            }}
-            onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
-            accessibilityRole="button"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-            style={s.tab}
+      <Animated.View
+        style={[s.bar, { bottom: barBottom, height: BAR_HEIGHT, transform: [{ translateY }] }]}
+        onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+      >
+        {path ? (
+          <Svg
+            width={barWidth}
+            height={BAR_HEIGHT + SHADOW_ROOM}
+            style={s.slab}
+            pointerEvents="none"
           >
-            <Pill focused={focused} styles={s} />
-            <Glyph
-              size={21}
-              color={focused ? colors.accent : colors.textMuted}
-              weight={focused ? 'fill' : 'regular'}
+            <Path d={path} fill={colors.shadow} fillOpacity={0.18} translateY={10} />
+            <Path d={path} fill={colors.shadow} fillOpacity={0.22} translateY={4} />
+            <Path
+              d={path}
+              fill={colors.surface}
+              fillOpacity={0.97}
+              stroke={colors.glassEdge}
+              strokeWidth={1}
             />
-            <Text style={[s.label, focused && s.labelOn]} numberOfLines={1}>
-              {label}
-            </Text>
-          </Pressable>
-          </Fragment>
-        );
-      })}
-    </Animated.View>
-    {/* The "+" launcher, its speed-dial and the scrim mount here, as a sibling of the bar, so the
-        scrim can fill the whole screen (the bar's own slab clips to its corners). The launcher
-        takes the same translate as the bar so the "+" hides and returns with it; the scrim does
-        not. */}
-    <CenterMenu barBottom={barBottom} barHeight={BAR_HEIGHT} translateY={translateY} />
+          </Svg>
+        ) : null}
+
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key]!;
+          const label = typeof options.title === 'string' ? options.title : route.name;
+          const focused = state.index === index;
+          const Glyph = GLYPHS[route.name] ?? House;
+
+          return (
+            <Fragment key={route.key}>
+              {/* The "+"'s share of the row, between the second tab and the third. */}
+              {index === Math.ceil(count / 2) ? <View style={s.centerGap} /> : null}
+              <Pressable
+                onPress={() => {
+                  const event = navigation.emit({
+                    type: 'tabPress',
+                    target: route.key,
+                    canPreventDefault: true,
+                  });
+                  if (focused || event.defaultPrevented) return;
+                  void hapticLight();
+                  navigation.navigate(route.name);
+                }}
+                onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+                accessibilityRole="button"
+                accessibilityState={{ selected: focused }}
+                accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+                style={s.tab}
+              >
+                <Lift focused={focused} reduceMotion={reduceMotion} styles={s}>
+                  <Glyph
+                    size={21}
+                    color={focused ? colors.bg : colors.textMuted}
+                    weight={focused ? 'fill' : 'regular'}
+                  />
+                </Lift>
+                <Text style={[s.label, focused && s.labelOn]} numberOfLines={1}>
+                  {label}
+                </Text>
+              </Pressable>
+            </Fragment>
+          );
+        })}
+      </Animated.View>
+      {/* The "+" launcher, its speed-dial and the scrim mount as a sibling of the bar, so the scrim
+          can fill the whole screen. The launcher takes the bar's translate; the scrim does not. */}
+      <CenterMenu barBottom={barBottom} barHeight={BAR_HEIGHT} translateY={translateY} />
     </>
   );
 }
 
-/** The filled shape behind the chosen tab, springing up as it takes focus. */
-function Pill({
+/** The glyph's circle: resting a little above centre, springing up into the notch when chosen. */
+function Lift({
   focused,
+  reduceMotion,
   styles: s,
+  children,
 }: {
   focused: boolean;
+  reduceMotion: boolean;
   styles: ReturnType<typeof createStyles>;
+  children: ReactNode;
 }) {
-  const shown = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  const lift = useRef(new Animated.Value(focused ? 1 : 0)).current;
 
   useEffect(() => {
-    Animated.spring(shown, {
-      toValue: focused ? 1 : 0,
-      useNativeDriver: true,
-      friction: 7,
-      tension: 90,
-    }).start();
-  }, [focused, shown]);
+    const toValue = focused ? 1 : 0;
+    if (reduceMotion) lift.setValue(toValue);
+    // A little overshoot, so the circle pops into the notch rather than sliding into it.
+    else Animated.spring(lift, { toValue, useNativeDriver: true, friction: 6, tension: 110 }).start();
+  }, [focused, reduceMotion, lift]);
+
+  const translateY = lift.interpolate({ inputRange: [0, 1], outputRange: [ORB_REST, ORB_LIFTED] });
+  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
 
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        s.pill,
-        {
-          opacity: shown,
-          transform: [{ scale: shown.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
-        },
-      ]}
-    />
+    <Animated.View pointerEvents="none" style={[s.orb, { transform: [{ translateY }] }]}>
+      <Animated.View style={[s.orbFill, { opacity: lift, transform: [{ scale }] }]} />
+      {children}
+    </Animated.View>
   );
 }
 
 const createStyles = (colors: ColorPalette) =>
   StyleSheet.create<{
     bar: ViewStyle;
-    notchGap: ViewStyle;
+    centerGap: ViewStyle;
     slab: ViewStyle;
-    pill: ViewStyle;
     tab: ViewStyle;
+    orb: ViewStyle;
+    orbFill: ViewStyle;
     label: TextStyle;
     labelOn: TextStyle;
   }>({
@@ -240,23 +235,29 @@ const createStyles = (colors: ColorPalette) =>
       insetInlineEnd: SIDE_MARGIN,
       flexDirection: 'row',
       alignItems: 'center',
-      // No fill, border or clip of its own: the slab is the SVG path, which a box cannot follow
-      // into the notch, and its shadow is drawn with it.
+      // No fill, border or clip of its own: the slab is the SVG path, shadow and all.
     },
-    notchGap: { width: NOTCH_GAP },
-    slab: { position: 'absolute', top: 0, start: 0 },
-    // Inset from its own tab rather than sized in pixels: the four share the bar evenly at any
-    // width, and the pill simply takes whatever share its tab was given.
-    pill: {
+    centerGap: { width: CENTER_GAP },
+    slab: { position: 'absolute', top: 0, left: 0 },
+    tab: { flex: 1, alignItems: 'center', height: '100%' },
+    orb: {
       position: 'absolute',
-      top: 7,
-      bottom: 7,
-      start: 4,
-      end: 4,
-      borderRadius: radius.pill,
-      backgroundColor: colors.accentSoft,
+      top: BAR_HEIGHT / 2 - ORB / 2,
+      width: ORB,
+      height: ORB,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
-    tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, height: '100%' },
-    label: { color: colors.textMuted, fontSize: 10 },
+    orbFill: {
+      ...StyleSheet.absoluteFillObject,
+      borderRadius: ORB / 2,
+      backgroundColor: colors.accent,
+      shadowColor: colors.accent,
+      shadowOpacity: 0.45,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 8,
+    },
+    label: { position: 'absolute', bottom: 8, color: colors.textMuted, fontSize: 10 },
     labelOn: { color: colors.accent, fontWeight: '700' },
   });

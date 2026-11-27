@@ -1,5 +1,5 @@
 /**
- * The raised "+" in the middle of the bottom bar, and the speed-dial it opens.
+ * The "+" in the middle of the bottom bar, and the speed-dial it opens.
  *
  * It is an action launcher, not a tab: it carries no route and never touches `state.routes`, so
  * the four tabs stay four. The button overlays the bar's horizontal centre — the dead gap between
@@ -39,7 +39,8 @@ import { useTheme } from '../ThemeProvider.js';
 import { radius, shadow, type ColorPalette } from '../theme.js';
 import { startWorkoutFromState } from '../workout/startWorkout.effect.js';
 
-const BTN = 56;
+/** Inside the bar now, centred in its height (TabBar: styles 3 and 7). */
+const BTN = 48;
 
 export function CenterMenu({
   barBottom,
@@ -116,13 +117,13 @@ export function CenterMenu({
         />
       </Animated.View>
 
-      {/* The launcher column: speed-dial items above, the "+" at the bottom, sitting in the bar's
-          notch (TabBar). box-none so empty space passes touches through to the scrim/bar below. Takes
+      {/* The launcher column: speed-dial items above, the "+" at the bottom, sitting in the middle
+          of the bar (TabBar). box-none so empty space passes touches through to the scrim/bar below. Takes
           the bar's translate so the "+" hides and returns as part of the same unit. */}
       <Animated.View
         style={[
           s.dock,
-          { bottom: barBottom + barHeight - BTN / 2, transform: translateY ? [{ translateY }] : [] },
+          { bottom: barBottom + (barHeight - BTN) / 2, transform: translateY ? [{ translateY }] : [] },
         ]}
         pointerEvents="box-none"
       >
@@ -138,7 +139,7 @@ export function CenterMenu({
           style={s.button}
         >
           <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Plus size={28} color={colors.bg} weight="bold" />
+            <Plus size={24} color={colors.bg} weight="bold" />
           </Animated.View>
         </Pressable>
       </Animated.View>
