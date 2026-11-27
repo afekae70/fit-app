@@ -289,6 +289,7 @@ export const en = {
     sessionList: 'Every workout',
     howTo: 'How to do it',
     demoHint: 'Start and end positions, alternating',
+    similarHint: 'Photo of a similar exercise – the video shows this one exactly',
     demoLabel: 'Demonstration of {{name}}: start and end positions',
     watchVideo: 'How-to video on YouTube',
     watchVideoHint: 'Opens a YouTube search for this exercise',

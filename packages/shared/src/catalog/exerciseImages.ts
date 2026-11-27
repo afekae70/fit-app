@@ -10,9 +10,10 @@
  * implement or a posture ("dumbbell", "seated") rather than a movement — "Barbell Row" and
  * "Upright Barbell Row" differ by one word and are entirely different lifts. An exercise
  * missing here is not a gap to fill in later: it means no image could be trusted, and the
- * muscle map is shown in its place.
+ * muscle map is shown in its place — or, since 2026-11-27, a close variant's photo from
+ * SIMILAR_IMAGE_FOLDERS below, labelled as such.
  *
- * Covers 222 of the catalogue. The first 169 came from the matcher; the rest were
+ * Covers 231 of the catalogue with an exact match. The first 169 came from the matcher; the rest were
  * matched by hand on 2026-11-27 under the same rule (same movement, same implement), each
  * checked against the source entry's equipment and instructions.
  */
@@ -60,6 +61,8 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Cable Shrug': 'Cable_Shrugs/0.jpg',
   'Cable Side Bend': 'One-Arm_High-Pulley_Cable_Side_Bends/0.jpg',
   'Cable Tricep Pushdown': 'Triceps_Pushdown/0.jpg',
+  'Cable Woodchop': 'Standing_Cable_Wood_Chop/0.jpg',
+  'Cable Woodchopper': 'Standing_Cable_Wood_Chop/0.jpg',
   'Calf Press': 'Calf_Press/0.jpg',
   'Calf Raise on Leg Press': 'Calf_Press_On_The_Leg_Press_Machine/0.jpg',
   'Chin-Up': 'Chin-Up/0.jpg',
@@ -83,6 +86,7 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Drag Curl': 'Drag_Curl/0.jpg',
   'Dumbbell Bench Press': 'Dumbbell_Bench_Press/0.jpg',
   'Dumbbell Curl': 'Dumbbell_Bicep_Curl/0.jpg',
+  'Dumbbell Fly': 'Dumbbell_Flyes/0.jpg',
   'Dumbbell Kickback': 'Tricep_Dumbbell_Kickback/0.jpg',
   'Dumbbell Lateral Raise': 'Side_Lateral_Raise/0.jpg',
   'Dumbbell Lunge': 'Dumbbell_Lunges/0.jpg',
@@ -93,6 +97,7 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'EZ Bar Curl': 'EZ-Bar_Curl/0.jpg',
   'Elliptical': 'Elliptical_Trainer/0.jpg',
   'Face Pull': 'Face_Pull/0.jpg',
+  "Farmer's Carry": 'Farmers_Walk/0.jpg',
   'Farmer Carry': 'Farmers_Walk/0.jpg',
   'Floor Press': 'Floor_Press/0.jpg',
   'Flutter Kicks': 'Flutter_Kicks/0.jpg',
@@ -109,6 +114,8 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Heel Touch': 'Alternate_Heel_Touchers/0.jpg',
   'High Cable Curl': 'High_Cable_Curls/0.jpg',
   'High-Bar Back Squat': 'Barbell_Squat/0.jpg',
+  'Hip Abduction Machine': 'Thigh_Abductor/0.jpg',
+  'Hip Adduction Machine': 'Thigh_Adductor/0.jpg',
   'Hip Thrust': 'Barbell_Hip_Thrust/0.jpg',
   'Incline Barbell Bench Press': 'Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg',
   'Incline Dumbbell Curl': 'Incline_Dumbbell_Curl/0.jpg',
@@ -144,10 +151,12 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Muscle-Up': 'Muscle_Up/0.jpg',
   'Oblique Crunch': 'Oblique_Crunches/0.jpg',
   'One-Arm Push-up': 'Single-Arm_Push-Up/0.jpg',
+  'Outdoor Cycling': 'Bicycling/0.jpg',
   'Overhead Barbell Press': 'Standing_Military_Press/0.jpg',
   'Overhead Cable Extension': 'Cable_Rope_Overhead_Triceps_Extension/0.jpg',
   'Overhead Tricep Extension': 'Standing_Overhead_Barbell_Triceps_Extension/0.jpg',
   'Pallof Press': 'Pallof_Press/0.jpg',
+  'Pec Deck Fly': 'Butterfly/0.jpg',
   'Pistol Squat': 'Kettlebell_Pistol_Squat/0.jpg',
   'Plank': 'Plank/0.jpg',
   'Plate Front Raise': 'Front_Plate_Raise/0.jpg',
@@ -165,6 +174,7 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Reverse Crunch': 'Reverse_Crunch/0.jpg',
   'Reverse Curl': 'Reverse_Barbell_Curl/0.jpg',
   'Reverse Hyperextension': 'Reverse_Hyperextension/0.jpg',
+  'Reverse Pec Deck': 'Reverse_Machine_Flyes/0.jpg',
   'Reverse Preacher Curl': 'Reverse_Barbell_Preacher_Curls/0.jpg',
   'Reverse-Grip Lat Pulldown': 'Underhand_Cable_Pulldowns/0.jpg',
   'Reverse-Grip Tricep Pushdown': 'Reverse_Grip_Triceps_Pushdown/0.jpg',
@@ -225,6 +235,7 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Stiff-Leg Deadlift': 'Stiff-Legged_Barbell_Deadlift/0.jpg',
   'Straight-Arm Pulldown': 'Straight-Arm_Pulldown/0.jpg',
   'Sumo Deadlift': 'Sumo_Deadlift/0.jpg',
+  'Sumo Squat': 'Plie_Dumbbell_Squat/0.jpg',
   'Superman': 'Superman/0.jpg',
   'Svend Press': 'Svend_Press/0.jpg',
   'T-Bar Row': 'Lying_T-Bar_Row/0.jpg',
@@ -245,10 +256,127 @@ const EXERCISE_IMAGE_PATHS: Readonly<Record<string, string>> = {
   'Zottman Curl': 'Zottman_Curl/0.jpg',
 };
 
+/**
+ * Exercises with no photo of their own, shown a close variant's instead: the folder of the nearest
+ * exercise in the same source (a regular push-up for the diamond push-up, a treadmill run for the
+ * outdoor one). Added 2026-11-27 at the owner's request to cover the whole catalogue, after the
+ * strict rule above had left 105 without a photo.
+ *
+ * The exercise guide labels these as a similar exercise and shows no steps for them: the
+ * variant's steps would describe a different lift. Kept apart from the map above so nothing
+ * that trusts an exact match (the steps, the dataset's names) ever picks one of these up.
+ * Seven exercises have no close variant at all and keep the muscle map.
+ */
+const SIMILAR_IMAGE_FOLDERS: Readonly<Record<string, string>> = {
+  'Alternating Toe Touch': 'Toe_Touchers',
+  'Assault Bike': 'Bicycling_Stationary',
+  'Band Chest Press': 'Cable_Chest_Press',
+  'Band Curl': 'Dumbbell_Bicep_Curl',
+  'Band Face Pull': 'Face_Pull',
+  'Band Pulldown': 'Wide-Grip_Lat_Pulldown',
+  'Band Row': 'Seated_Cable_Rows',
+  'Banded Back Extension': 'Hyperextensions_Back_Extensions',
+  'Banded Hip Abduction': 'Thigh_Abductor',
+  'Banded Lateral Walk': 'Monster_Walk',
+  'Bayesian Cable Curl': 'Standing_Biceps_Cable_Curl',
+  'Behind-the-Back Cable Raise': 'Cable_Seated_Lateral_Raise',
+  'Belt Squat': 'Weighted_Squat',
+  'Bent-Knee Calf Raise': 'Seated_Calf_Raise',
+  'Bent-Over Dumbbell Rear Delt Raise': 'Seated_Bent-Over_Rear_Delt_Raise',
+  'Bent-Over Reverse Fly': 'Reverse_Flyes',
+  'Bird Dog Row': 'One-Arm_Dumbbell_Row',
+  'Bodyweight Calf Raise': 'Standing_Calf_Raises',
+  'Bodyweight Lunge': 'Bodyweight_Walking_Lunge',
+  'Bulgarian Split Squat': 'Split_Squat_with_Dumbbells',
+  'Cable Chest Fly': 'Cable_Crossover',
+  'Cable Hip Abduction': 'Thigh_Abductor',
+  'Cable Y Raise': 'Front_Cable_Raise',
+  'Cable Y-Raise': 'Front_Cable_Raise',
+  'Chest-Supported Row': 'Dumbbell_Incline_Row',
+  'Copenhagen Adduction': 'Thigh_Adductor',
+  'Copenhagen Plank': 'Side_Bridge',
+  'Cyclist Squat': 'Barbell_Squat',
+  'Dead Hang': 'One_Handed_Hang',
+  'Deficit Push-Up': 'Pushups',
+  'Diamond Push-up': 'Pushups',
+  'Dumbbell Rear Delt Row': 'Barbell_Rear_Delt_Row',
+  'Dumbbell Romanian Deadlift': 'Stiff-Legged_Dumbbell_Deadlift',
+  'EZ Bar Preacher Curl': 'Preacher_Curl',
+  'Farmer Walk on Toes': 'Farmers_Walk',
+  'Frog Pump': 'Barbell_Glute_Bridge',
+  'Hack Squat Calf Raise': 'Standing_Calf_Raises',
+  'Hanging Knee Raise': 'Hanging_Leg_Raise',
+  'Hanging Oblique Raise': 'Hanging_Leg_Raise',
+  'High-to-Low Cable Fly': 'Cable_Crossover',
+  'Hike': 'Walking_Treadmill',
+  'Incline Rear Delt Raise': 'Lying_Rear_Delt_Raise',
+  'Incline Walk': 'Walking_Treadmill',
+  'Jefferson Curl': 'Stiff-Legged_Dumbbell_Deadlift',
+  'Jump Rope Calf Bounce': 'Rope_Jumping',
+  'Jumping Jacks': 'Star_Jump',
+  'Kettlebell Swing': 'One-Arm_Kettlebell_Swings',
+  'Kneeling Lat Pulldown': 'Wide-Grip_Lat_Pulldown',
+  'Kroc Row': 'One-Arm_Dumbbell_Row',
+  'Landmine Press': 'Landmine_Linear_Jammer',
+  'Lean-Away Lateral Raise': 'Side_Lateral_Raise',
+  'Machine Hip Thrust': 'Barbell_Hip_Thrust',
+  'Machine Lateral Raise': 'Side_Lateral_Raise',
+  'Machine Pullover': 'Straight-Arm_Dumbbell_Pullover',
+  'Meadows Row': 'One-Arm_Long_Bar_Row',
+  'Neutral-Grip Pull-Up': 'V-Bar_Pullup',
+  'Neutral-Grip Pull-up': 'V-Bar_Pullup',
+  'Nordic Hamstring Curl': 'Natural_Glute_Ham_Raise',
+  'Outdoor Run': 'Running_Treadmill',
+  'Overhead Shrug': 'Barbell_Shrug',
+  'Pause Squat': 'Barbell_Squat',
+  'Pendlay Row': 'Bent_Over_Barbell_Row',
+  'Pike Push-up': 'Handstand_Push-Ups',
+  'Plate Pinch Carry': 'Plate_Pinch',
+  'Prone Y Raise': 'Lying_Rear_Delt_Raise',
+  'Prone Y-Raise': 'Lying_Rear_Delt_Raise',
+  'Reverse Lunge': 'Dumbbell_Rear_Lunge',
+  'Reverse Wrist Curl': 'Palms-Down_Wrist_Curl_Over_A_Bench',
+  'Ring Push-up': 'Suspended_Push-Up',
+  'Ring Row': 'Suspended_Row',
+  'Ruck March': 'Walking_Treadmill',
+  'Seal Row': 'Lying_Cambered_Barbell_Row',
+  'Side-Lying Leg Raise': 'Side_Leg_Raises',
+  'Single-Leg Calf Raise': 'Calf_Raise_On_A_Dumbbell',
+  'Single-Leg Hip Thrust': 'Single_Leg_Glute_Bridge',
+  'Single-Leg Leg Press': 'Leg_Press',
+  'Single-Leg Romanian Deadlift': 'Romanian_Deadlift',
+  'Sissy Squat': 'Weighted_Sissy_Squat',
+  'Suitcase Carry': 'Farmers_Walk',
+  'Tibialis Raise': 'Smith_Machine_Reverse_Calf_Raises',
+  'Toes to Bar': 'Hanging_Leg_Raise',
+  'Towel Pull-Up Hang': 'One_Handed_Hang',
+  'Trap Bar Shrug': 'Barbell_Shrug',
+  'V-Up': 'Jackknife_Sit-Up',
+  'Walk': 'Walking_Treadmill',
+  'Weighted Calf Raise': 'Standing_Dumbbell_Calf_Raise',
+  'Weighted Sit-Up': 'Sit-Up',
+  'Wide-Stance Leg Press': 'Leg_Press',
+  'Z Press': 'Seated_Barbell_Military_Press',
+};
+
+/** The folder the exercise's photos come from: its own, or a close variant's. */
+function photoFolder(exerciseKey: string): string | null {
+  const path = EXERCISE_IMAGE_PATHS[exerciseKey];
+  if (path) return path.slice(0, path.lastIndexOf('/'));
+  return SIMILAR_IMAGE_FOLDERS[exerciseKey] ?? null;
+}
+
 /** Absolute URL of a photo for this exercise, or null when none could be matched. */
 export function exerciseImageUrl(exerciseKey: string): string | null {
   const path = EXERCISE_IMAGE_PATHS[exerciseKey];
-  return path ? `${IMAGE_BASE}/${path}` : null;
+  if (path) return `${IMAGE_BASE}/${path}`;
+  const similar = SIMILAR_IMAGE_FOLDERS[exerciseKey];
+  return similar ? `${IMAGE_BASE}/${similar}/0.jpg` : null;
+}
+
+/** Whether the photo shown is a close variant's rather than this exercise's own. */
+export function isSimilarImage(exerciseKey: string): boolean {
+  return !(exerciseKey in EXERCISE_IMAGE_PATHS) && exerciseKey in SIMILAR_IMAGE_FOLDERS;
 }
 
 /**
@@ -258,13 +386,14 @@ export function exerciseImageUrl(exerciseKey: string): string | null {
  * read as the movement itself, which is what the exercise screen uses in place of a video.
  */
 export function exerciseImageFrames(exerciseKey: string): readonly string[] {
-  const path = EXERCISE_IMAGE_PATHS[exerciseKey];
-  if (!path) return [];
-  const folder = path.slice(0, path.lastIndexOf('/'));
-  return [`${IMAGE_BASE}/${folder}/0.jpg`, `${IMAGE_BASE}/${folder}/1.jpg`];
+  const folder = photoFolder(exerciseKey);
+  return folder ? [`${IMAGE_BASE}/${folder}/0.jpg`, `${IMAGE_BASE}/${folder}/1.jpg`] : [];
 }
 
-/** The source folder (= free-exercise-db id) the photo comes from, or null. */
+/**
+ * The source folder (= free-exercise-db id) of the exercise's own photo, or null. Never a
+ * variant's: this is what the steps and the dataset's names are matched by.
+ */
 export function exerciseImageFolder(exerciseKey: string): string | null {
   const path = EXERCISE_IMAGE_PATHS[exerciseKey];
   return path ? path.slice(0, path.lastIndexOf('/')) : null;
@@ -272,7 +401,7 @@ export function exerciseImageFolder(exerciseKey: string): string | null {
 
 /** Whether a photo exists, without building the URL. */
 export function hasExerciseImage(exerciseKey: string): boolean {
-  return exerciseKey in EXERCISE_IMAGE_PATHS;
+  return exerciseKey in EXERCISE_IMAGE_PATHS || exerciseKey in SIMILAR_IMAGE_FOLDERS;
 }
 
 /**
@@ -281,3 +410,6 @@ export function hasExerciseImage(exerciseKey: string): boolean {
  * error to notice.
  */
 export const EXERCISE_IMAGE_KEYS: readonly string[] = Object.keys(EXERCISE_IMAGE_PATHS);
+
+/** Every catalogue key shown a variant's photo, for the same drift check. */
+export const SIMILAR_IMAGE_KEYS: readonly string[] = Object.keys(SIMILAR_IMAGE_FOLDERS);

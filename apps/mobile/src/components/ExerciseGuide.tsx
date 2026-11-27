@@ -8,10 +8,16 @@
  *
  * Videos are not in the app: there is no free, licensable set of them. The button opens a YouTube
  * search for the exercise instead, in English because that is where the good form videos are.
- * Exercises with no matched photo keep the muscle map, and still get the button.
+ * An exercise shown a close variant's photo says so under it, and gets no steps (they would
+ * describe the variant). The few with no photo at all keep the muscle map, and still get the button.
  */
 
-import { exerciseGuideSteps, exerciseImageFrames, type ExerciseSeed } from '@fit/shared/catalog';
+import {
+  exerciseGuideSteps,
+  exerciseImageFrames,
+  isSimilarImage,
+  type ExerciseSeed,
+} from '@fit/shared/catalog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -57,7 +63,7 @@ export function ExerciseGuide({ exercise, name }: { exercise: ExerciseSeed; name
       {frames.length === 2 ? (
         <>
           <FrameLoop exercise={exercise} frames={frames} label={t('record.demoLabel', { name })} styles={s} />
-          <Hint>{t('record.demoHint')}</Hint>
+          <Hint>{t(isSimilarImage(exercise.nameEn) ? 'record.similarHint' : 'record.demoHint')}</Hint>
         </>
       ) : (
         <ExerciseVisual exercise={exercise} height={DEMO_HEIGHT} />

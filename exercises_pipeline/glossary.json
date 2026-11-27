@@ -99,6 +99,10 @@
     "app_name_en": "Bent-Over Dumbbell Row",
     "name_he": "חתירה בהטיה עם משקולות"
   },
+  "Bicycling": {
+    "app_name_en": "Outdoor Cycling",
+    "name_he": "רכיבת אופניים בחוץ"
+  },
   "Bicycling_Stationary": {
     "app_name_en": "Stationary Bike",
     "name_he": "אופני כושר"
@@ -106,6 +110,10 @@
   "Bodyweight_Squat": {
     "app_name_en": "Bodyweight Squat",
     "name_he": "סקוואט משקל גוף"
+  },
+  "Butterfly": {
+    "app_name_en": "Pec Deck Fly",
+    "name_he": "פרפר במכונה"
   },
   "Cable_Crossover": {
     "app_name_en": "Cable Crossover",
@@ -226,6 +234,10 @@
   "Dumbbell_Bicep_Curl": {
     "app_name_en": "Dumbbell Curl",
     "name_he": "כפיפת מרפקים במשקולות"
+  },
+  "Dumbbell_Flyes": {
+    "app_name_en": "Dumbbell Fly",
+    "name_he": "פרפר במשקולות"
   },
   "Dumbbell_Lunges": {
     "app_name_en": "Dumbbell Lunge",
@@ -539,6 +551,10 @@
     "app_name_en": "Plate Pinch",
     "name_he": "צביטת צלחת"
   },
+  "Plie_Dumbbell_Squat": {
+    "app_name_en": "Sumo Squat",
+    "name_he": "סקוואט סומו"
+  },
   "Plyo_Push-up": {
     "app_name_en": "Clap Push-up",
     "name_he": "שכיבות סמיכה עם מחיאה"
@@ -598,6 +614,10 @@
   "Reverse_Hyperextension": {
     "app_name_en": "Reverse Hyperextension",
     "name_he": "פשיטת גב הפוכה"
+  },
+  "Reverse_Machine_Flyes": {
+    "app_name_en": "Reverse Pec Deck",
+    "name_he": "פרפר הפוך במכונה"
   },
   "Ring_Dips": {
     "app_name_en": "Ring Dip",
@@ -719,6 +739,10 @@
     "app_name_en": "Single-Arm Dumbbell Kickback",
     "name_he": "בעיטת טרייספס יד יד"
   },
+  "Standing_Cable_Wood_Chop": {
+    "app_name_en": "Cable Woodchop",
+    "name_he": "חיתוך עץ בפולי"
+  },
   "Standing_Calf_Raises": {
     "app_name_en": "Standing Calf Raise",
     "name_he": "הרמת עקבים בעמידה"
@@ -786,6 +810,14 @@
   "Tate_Press": {
     "app_name_en": "Tate Press",
     "name_he": "לחיצת טייט"
+  },
+  "Thigh_Abductor": {
+    "app_name_en": "Hip Abduction Machine",
+    "name_he": "הרחקת ירך במכונה"
+  },
+  "Thigh_Adductor": {
+    "app_name_en": "Hip Adduction Machine",
+    "name_he": "קירוב ירך במכונה"
   },
   "Trap_Bar_Deadlift": {
     "app_name_en": "Trap Bar Deadlift",

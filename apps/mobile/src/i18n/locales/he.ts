@@ -278,6 +278,7 @@ export const he = {
     sessionList: 'כל האימונים',
     howTo: 'איך מבצעים',
     demoHint: 'תנוחת התחלה ותנוחת סיום, לסירוגין',
+    similarHint: 'תמונה של תרגיל דומה – הביצוע המדויק בסרטון',
     demoLabel: 'הדגמה של {{name}}: תנוחת התחלה ותנוחת סיום',
     watchVideo: 'סרטון הסבר ב-YouTube',
     watchVideoHint: 'פותח חיפוש של התרגיל ב-YouTube',

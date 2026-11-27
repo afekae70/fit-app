@@ -4,7 +4,7 @@
  *
  * The photo is remote (see `exerciseImages.ts` for why it is not bundled), so it can be slow or
  * simply unavailable — this app is used in gyms and on bases where signal is worst. The muscle
- * map therefore is not only the fallback for the ~78 unmatched exercises but also what shows
+ * map therefore is not only the fallback for the few exercises with no photo but also what shows
  * while a photo loads and what is left behind if it fails. There is never a blank box and never
  * a spinner that outlives its usefulness.
  */
