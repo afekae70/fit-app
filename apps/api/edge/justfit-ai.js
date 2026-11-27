@@ -5666,6 +5666,7 @@ var EXERCISE_SEED = [
   { nameEn: "Incline Push-up", nameHe: "שכיבות סמיכה בשיפוע חיובי", primaryMuscle: "chest", secondaryMuscles: ["triceps"], movementPattern: "horizontal_push", equipmentSlug: "flat_bench", loadType: "bodyweight_plus" },
   { nameEn: "Clap Push-up", nameHe: "שכיבות סמיכה עם מחיאה", primaryMuscle: "chest", secondaryMuscles: ["triceps"], movementPattern: "horizontal_push", equipmentSlug: "none", loadType: "bodyweight" },
   { nameEn: "Machine Incline Chest Press", nameHe: "לחיצת חזה בשיפוע במכונה", primaryMuscle: "chest", secondaryMuscles: ["front_delts", "triceps"], movementPattern: "horizontal_push", equipmentSlug: "chest_press_machine" },
+  { nameEn: "Lying Incline Machine Press", nameHe: "לחיצת חזה בשיפוע חיובי במכונה בשכיבה", primaryMuscle: "chest", secondaryMuscles: ["front_delts", "triceps"], movementPattern: "horizontal_push", equipmentSlug: "chest_press_machine" },
   { nameEn: "Smith Machine Incline Press", nameHe: "לחיצת חזה בשיפוע בסמית", primaryMuscle: "chest", secondaryMuscles: ["front_delts", "triceps"], movementPattern: "horizontal_push", equipmentSlug: "smith_machine" },
   { nameEn: "Smith Machine Shoulder Press", nameHe: "לחיצת כתפיים בסמית", primaryMuscle: "front_delts", secondaryMuscles: ["triceps"], movementPattern: "vertical_push", equipmentSlug: "smith_machine" },
   { nameEn: "Cable Front Raise", nameHe: "הרמה קדמית בכבל", primaryMuscle: "front_delts", movementPattern: "isolation", equipmentSlug: "cable_machine" },

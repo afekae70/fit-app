@@ -321,6 +321,7 @@ const SIMILAR_IMAGE_FOLDERS: Readonly<Record<string, string>> = {
   'Lean-Away Lateral Raise': 'Side_Lateral_Raise',
   'Machine Hip Thrust': 'Barbell_Hip_Thrust',
   'Machine Lateral Raise': 'Side_Lateral_Raise',
+  'Lying Incline Machine Press': 'Leverage_Incline_Chest_Press',
   'Machine Pullover': 'Straight-Arm_Dumbbell_Pullover',
   'Meadows Row': 'One-Arm_Long_Bar_Row',
   'Neutral-Grip Pull-Up': 'V-Bar_Pullup',
