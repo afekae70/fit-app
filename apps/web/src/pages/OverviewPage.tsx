@@ -286,7 +286,14 @@ function TraineeRow({
               today,
             )}
           </td>
-          <td className="num">{formatNumber(ready.workouts7)}</td>
+          <td className="num">
+            <span className="week-dots" aria-label={`${formatNumber(ready.workouts7)}`}>
+              {ready.trainedDays7.map((trained, index) => (
+                <i key={index} className={trained ? 'on' : undefined} aria-hidden="true" />
+              ))}
+              <span className="week-dots-count">{formatNumber(ready.workouts7)}</span>
+            </span>
+          </td>
           <td className="num" title={volume ? `${volume.value} ${volume.unit}` : undefined}>
             {formatNumber(ready.workouts28)}
           </td>

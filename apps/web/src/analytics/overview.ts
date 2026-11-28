@@ -31,6 +31,11 @@ export interface TraineeOverview {
   /** Whole days since the last workout's day; null with none. */
   daysSinceLast: number | null;
   workouts7: number;
+  /**
+   * The last seven days, oldest first, each true when a workout was logged on it: the row of dots
+   * beside each trainee, which says at a glance how the week went, not only how many.
+   */
+  trainedDays7: boolean[];
   workouts28: number;
   volume28: number;
   /** Planned-and-done over the last fourteen days that are over; null when none was planned. */
@@ -114,6 +119,10 @@ export function traineeOverview(input: {
     lastWorkoutAt: newest,
     daysSinceLast,
     workouts7: last7.length,
+    trainedDays7: Array.from({ length: 7 }, (_, index) => {
+      const day = addDays(today, index - 6);
+      return last7.some((session) => localDate(new Date(session.startedAt)) === day);
+    }),
     workouts28: last28.length,
     volume28: periodTotals(last28).volumeKg,
     adherence14: adherenceRate(counts),
