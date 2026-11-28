@@ -38,7 +38,7 @@
       "//versionCode": "Google Play accepts each number once: every bundle uploaded has to carry one higher than any before it, whether or not that upload was ever released. Raise it for each upload. It is invisible to users - what they see is `version`, above.",
       "versionCode": 2,
       "adaptiveIcon": {
-        "backgroundColor": "#FBFBFC",
+        "backgroundColor": "#161226",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

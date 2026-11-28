@@ -1,0 +1,51 @@
+{
+  "brand": "JustFit",
+  "tagline": "Every set, counted",
+  "brief": "A Hebrew-first training app that logs workouts set by set, coaches with AI, tracks food and water, and connects trainees with a personal coach. It should feel focused, steady and honest about progress.",
+  "adjectives": [
+    "focused",
+    "steady",
+    "honest",
+    "energetic"
+  ],
+  "criteria": "Success: reads as J and F, says fitness without a clip-art dumbbell, holds at 16 px, works in one colour and on the app's violet-black ground.",
+  "mockups": [
+    "app-icon",
+    "favicon-tab",
+    "website",
+    "tshirt",
+    "social",
+    "sticker"
+  ],
+  "nav": [
+    "Workouts",
+    "Progress",
+    "Coach"
+  ],
+  "brand_color": "#7351D3",
+  "greyscale": false,
+  "designer": "JustFit",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "JF Bar",
+      "symbol": "justfit-symbol.svg",
+      "lockup": "justfit-horizontal-light.svg",
+      "symbol_on_tile": "export/justfit-symbol-app-icon.svg",
+      "lockup_on_dark": "justfit-horizontal-dark.svg",
+      "tile_color": "#161226",
+      "idea": "J and F on one stem, the F's top arm a loaded bar.",
+      "rationale": [
+        "Both letters of the name in one mark",
+        "Fitness from one plate, not a drawn dumbbell",
+        "A small-size cut keeps the bar readable at 16 px"
+      ]
+    }
+  ],
+  "recommendation": "JF Bar, refined: final symbol, small-size cut, lockups and the web and app icon set.",
+  "next_steps": [
+    "Approve the kit",
+    "Swap in the new icon and splash in the app",
+    "Use it on the coach website and the store listing"
+  ]
+}

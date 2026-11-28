@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>JustFit</title><g transform="translate(-3.82 -3.82) scale(1.014)">
+  
+  <!-- J and F on one stem; the F's top arm is a loaded bar: a plate and its sleeve. Brand violet. -->
+  <path fill="#A78BFA" d="M122 60 A20 20 0 0 1 142 40 H176 V80 H162 V108 H178 A16 16 0 0 1 178 140 H162 V176 A60 60 0 0 1 42 176 A20 20 0 0 1 82 176 A20 20 0 0 0 122 176 Z"/>
+  <rect x="182" y="24" width="20" height="72" rx="8" fill="#A78BFA"/>
+  <rect x="206" y="50" width="12" height="20" rx="4" fill="#A78BFA"/>
+</g></svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>JustFit concept A: sets</title>
+  <!-- The J built from stacked sets: two blocks, then the stroke that hooks home. Strokes expanded to fills. -->
+  <rect x="160" y="24" width="40" height="40" rx="20" fill="#000"/>
+  <rect x="160" y="76" width="40" height="40" rx="20" fill="#000"/>
+  <path fill="#000" d="M160 148 A20 20 0 0 1 200 148 V176 A72 72 0 0 1 56 176 A20 20 0 0 1 96 176 A32 32 0 0 0 160 176 Z"/>
+</svg>

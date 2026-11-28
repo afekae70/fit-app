@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>JustFit concept B3: JF holding a bar overhead</title>
+  <path fill="#000" d="M122 92 H162 V112 H178 A16 16 0 0 1 178 144 H162 V180 A56 56 0 0 1 50 180 A20 20 0 0 1 90 180 A16 16 0 0 0 122 180 Z"/>
+  <rect x="58" y="60" width="140" height="20" rx="10" fill="#000"/>
+  <rect x="36" y="36" width="20" height="68" rx="8" fill="#000"/>
+  <rect x="200" y="36" width="20" height="68" rx="8" fill="#000"/>
+</svg>
