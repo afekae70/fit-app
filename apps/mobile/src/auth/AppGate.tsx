@@ -45,7 +45,7 @@ import { OnboardingGate } from '../onboarding/OnboardingGate.js';
 import { SyncProvider } from '../sync/SyncProvider.js';
 import { UnitsProvider } from '../UnitsProvider.js';
 
-const LOCAL_USER_ID = 'local';
+export const LOCAL_USER_ID = 'local';
 
 export function AppGate({ children }: { children: ReactNode }) {
   const { session, isConfigured, recovering } = useAuth();

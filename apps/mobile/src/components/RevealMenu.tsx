@@ -49,17 +49,21 @@ import { useTranslation } from 'react-i18next';
 import {
   Animated,
   BackHandler,
+  Image,
   ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
+  type ImageStyle,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LOCAL_USER_ID } from '../auth/AppGate.js';
 import { useAuth } from '../auth/AuthProvider.js';
 import { useSignOut } from '../auth/useSignOut.js';
+import { useAvatar } from '../profile/useAvatar.js';
 import { hapticLight } from '../haptics.js';
 import { isRtlLanguage, type Language } from '../i18n/index.js';
 import { useTheme } from '../ThemeProvider.js';
@@ -221,8 +225,12 @@ function MenuPanel({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const pathname = usePathname();
-  const { session } = useAuth();
+  const { session, isConfigured } = useAuth();
   const signOut = useSignOut();
+  // The menu sits above the gate that provides the current user, so it works the id out the same
+  // way the gate does: the signed-in account, or the one local profile before sign-in exists.
+  const userId = isConfigured && session ? session.user.id : LOCAL_USER_ID;
+  const avatarUri = useAvatar(userId);
 
   const email = session?.user.email ?? '';
   const name = email.split('@')[0] ?? '';
@@ -256,8 +264,13 @@ function MenuPanel({
       accessibilityElementsHidden={!open}
     >
       <View style={s.person}>
+        {/* The profile picture when one was chosen, the initials otherwise — as on the home screen. */}
         <View style={s.avatar}>
-          <Text style={s.avatarText}>{initials || '·'}</Text>
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={s.avatarImage} accessibilityIgnoresInvertColors />
+          ) : (
+            <Text style={s.avatarText}>{initials || '·'}</Text>
+          )}
         </View>
         {name ? (
           <Text style={s.name} numberOfLines={1}>
@@ -315,6 +328,7 @@ const createStyles = (colors: ColorPalette) =>
     person: ViewStyle;
     avatar: ViewStyle;
     avatarText: TextStyle;
+    avatarImage: ImageStyle;
     name: TextStyle;
     email: TextStyle;
     list: ViewStyle;
@@ -349,8 +363,10 @@ const createStyles = (colors: ColorPalette) =>
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 6,
+      overflow: 'hidden',
     },
     avatarText: { color: colors.accentLift, fontSize: 18, fontWeight: '700' },
+    avatarImage: { width: '100%', height: '100%' },
     name: { color: colors.text, fontSize: 18, fontWeight: '700', textAlign: 'auto' },
     email: { color: colors.textMuted, fontSize: 12, textAlign: 'auto' },
     list: { flex: 1 },
