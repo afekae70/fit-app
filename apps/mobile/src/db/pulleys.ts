@@ -113,20 +113,24 @@ export async function reshapeOpeningSetsForPulley(
 }
 
 /**
- * One exercise's pulleys, archived ones left out: easy, medium, hard, then unlabelled, each
- * group in the order the pulleys were made.
+ * The pulleys made under any of these exercises, archived ones left out: easy, medium, hard,
+ * then unlabelled, each group oldest first. Given a whole pool (`workout/pulleyGroups.ts`), it is
+ * the list every exercise in that pool offers; a pulley keeps the exercise it was made under only
+ * as a record of where it came from.
  */
 export async function listActivePulleys(
   db: SqlExecutor,
   userId: string,
-  exerciseKey: string,
+  exerciseKeys: readonly string[],
 ): Promise<PulleyRow[]> {
+  if (exerciseKeys.length === 0) return [];
   return db.all<PulleyRow>(
     `SELECT * FROM exercise_pulleys
-      WHERE user_id = ? AND exercise_key = ? AND deleted_at IS NULL
+      WHERE user_id = ? AND deleted_at IS NULL
+        AND exercise_key IN (${exerciseKeys.map(() => '?').join(', ')})
       ORDER BY CASE difficulty WHEN 'easy' THEN 0 WHEN 'medium' THEN 1 WHEN 'hard' THEN 2 ELSE 3 END,
-               order_index`,
-    [userId, exerciseKey],
+               created_at, order_index`,
+    [userId, ...exerciseKeys],
   );
 }
 

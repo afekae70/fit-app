@@ -83,7 +83,7 @@ describe('pulley definitions', () => {
     await createPulley(db, 'user-2', newId, 'Cable Fly', { name: 'Other user' }, clock);
     await createPulley(db, USER, newId, 'Cable Fly', { name: 'B' }, clock);
 
-    const listed = await listActivePulleys(db, USER, 'Cable Fly');
+    const listed = await listActivePulleys(db, USER, ['Cable Fly']);
     expect(listed.map((p) => [p.name, p.order_index])).toEqual([
       ['A', 0],
       ['B', 1],
@@ -102,7 +102,7 @@ describe('pulley definitions', () => {
       await createPulley(db, USER, newId, 'Cable Fly', { name, difficulty }, clock);
     }
 
-    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual([
+    expect((await listActivePulleys(db, USER, ['Cable Fly'])).map((p) => p.name)).toEqual([
       'Easy 1',
       'Easy 2',
       'Medium',
@@ -117,11 +117,11 @@ describe('pulley definitions', () => {
     await createPulley(db, USER, newId, 'Cable Fly', { name: 'Kept' }, clock);
     await db.run(`UPDATE exercise_pulleys SET deleted_at = ? WHERE id = ?`, [clock(), gone.id]);
 
-    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual(['Kept']);
+    expect((await listActivePulleys(db, USER, ['Cable Fly'])).map((p) => p.name)).toEqual(['Kept']);
   });
 
   it('is empty for an exercise with no pulleys', async () => {
-    expect(await listActivePulleys(db, USER, 'Cable Fly')).toEqual([]);
+    expect(await listActivePulleys(db, USER, ['Cable Fly'])).toEqual([]);
   });
 });
 
@@ -375,7 +375,7 @@ describe('managing a pulley', () => {
 
     const renamed = await renamePulley(db, pulley.id, 'New', () => LATER);
     expect(renamed).toMatchObject({ id: pulley.id, name: 'New', updated_at: LATER });
-    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual(['New']);
+    expect((await listActivePulleys(db, USER, ['Cable Fly'])).map((p) => p.name)).toEqual(['New']);
     expect((await listSessionExercises(db, sessionId))[0]!.pulley_id).toBe(pulley.id);
   });
 });
@@ -420,7 +420,7 @@ describe('archiving a pulley', () => {
       name: 'Gone',
       deleted_at: '2026-12-01T09:00:00.000Z',
     });
-    expect((await listActivePulleys(db, USER, 'Cable Fly')).map((p) => p.name)).toEqual(['Kept']);
+    expect((await listActivePulleys(db, USER, ['Cable Fly'])).map((p) => p.name)).toEqual(['Kept']);
     expect((await listSessionExercises(db, sessionId))[0]!.pulley_id).toBe(gone.id);
     expect(
       (await getPreviousSessionSets(db, USER, 'Cable Fly', undefined, null, gone.id)).map(
@@ -469,5 +469,19 @@ describe('the best set on each pulley', () => {
       [a.id]: { weight_kg: 20, reps: 10 },
     });
     expect(await bestSetPerPulley(db, USER, 'Lat Pulldown')).toEqual({});
+  });
+});
+
+describe('pulleys shared across a pool', () => {
+  it('offers a pulley made under one exercise to every exercise listed with it', async () => {
+    await createPulley(db, USER, newId, 'Lat Pulldown', { name: 'Gym A' }, clock);
+    await createPulley(db, USER, newId, 'Close-Grip Lat Pulldown', { name: 'Gym B' }, clock);
+    await createPulley(db, USER, newId, 'Seated Cable Row', { name: 'Row station' }, clock);
+    const pool = ['Lat Pulldown', 'Close-Grip Lat Pulldown', 'Straight-Arm Pulldown'];
+    expect((await listActivePulleys(db, USER, pool)).map((p) => p.name)).toEqual(['Gym A', 'Gym B']);
+    expect((await listActivePulleys(db, USER, ['Seated Cable Row'])).map((p) => p.name)).toEqual([
+      'Row station',
+    ]);
+    expect(await listActivePulleys(db, USER, [])).toEqual([]);
   });
 });

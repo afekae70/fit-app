@@ -444,6 +444,9 @@ export const en = {
     archiveConfirm: 'Archive "{{name}}"? It stops being offered; its history stays.',
     archived: 'Archived pulley',
     on: 'Pulley: {{name}}',
+    shared_pulldown: 'This list is shared by every pulldown.',
+    shared_cable_row: 'This list is shared by every cable row.',
+    shared_cable: 'This list is shared by every cable exercise except pulldowns and rows.',
   },
   coach: {
     title: 'AI coach',

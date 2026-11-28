@@ -53,6 +53,7 @@ import { KeyboardSafe } from '../../src/components/KeyboardSafe.js';
 import { ExerciseVisual } from '../../src/components/ExerciseVisual.js';
 import { ExercisePanel } from '../../src/components/workout/ExercisePanel.js';
 import { StationNowCard, type NowStation } from '../../src/components/workout/StationNowCard.js';
+import { pulleyGroupKeys, pulleyGroupOf } from '../../src/workout/pulleyGroups.js';
 import {
   NumberEntryBar,
   type NumberEntryRequest,
@@ -174,12 +175,6 @@ const EXERCISE_BY_KEY = new Map<string, ExerciseSeed>(
   EXERCISE_SEED.map((exercise) => [exercise.nameEn, exercise]),
 );
 
-/**
- * Where the pulley chip is offered (docs/specs/pulley-tracking.md). A UI filter only: the data
- * lets any exercise carry a pulley. `seated_row_machine` is where Seated Cable Row lives, so a
- * couple of plate-loaded rows get the chip too, which is harmless since it is opt-in.
- */
-const CABLE_EQUIPMENT = new Set(['cable_machine', 'lat_pulldown', 'seated_row_machine']);
 
 /**
  * The ratings worth offering. Ten choices in a sheet is a list nobody reads; 6-10 is the span
@@ -445,12 +440,14 @@ export default function WorkoutsScreen() {
           exercise.pulley_id ?? null,
         );
         nextPrevious[exercise.id] = sets.length > 0 ? sets : null;
-        const equipment = EXERCISE_BY_KEY.get(exercise.exercise_key)?.equipmentSlug;
-        if (equipment && CABLE_EQUIPMENT.has(equipment)) {
+        // The chip is offered on cable exercises only, and the list it opens is the exercise's
+        // whole pool (pulldowns, cable rows, other cables): see workout/pulleyGroups.ts.
+        const pulleyGroup = pulleyGroupOf(EXERCISE_BY_KEY.get(exercise.exercise_key));
+        if (pulleyGroup) {
           nextPulleys[exercise.exercise_key] ??= await listActivePulleys(
             db,
             userId,
-            exercise.exercise_key,
+            pulleyGroupKeys(pulleyGroup),
           );
           nextPulleyBests[exercise.exercise_key] ??= await bestSetPerPulley(
             db,
@@ -2069,6 +2066,7 @@ export default function WorkoutsScreen() {
       {pulleyOccurrence ? (
         <PulleySheet
           pulleys={pulleys[pulleyOccurrence.exercise_key] ?? []}
+          group={pulleyGroupOf(EXERCISE_BY_KEY.get(pulleyOccurrence.exercise_key))}
           bests={pulleyBests[pulleyOccurrence.exercise_key] ?? {}}
           selectedId={pulleyOccurrence.pulley_id ?? null}
           onPick={(id) => void pickPulley(id)}

@@ -12,6 +12,7 @@
  * lifted, never converted.
  */
 
+import type { PulleyGroup } from '../../workout/pulleyGroups.js';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -57,8 +58,11 @@ export function PulleySheet({
   onSetDifficulty,
   onArchive,
   onClose,
+  group = null,
 }: {
   pulleys: readonly PulleyRow[];
+  /** The pool the list is shared across, said under the title so a shared pulley is no surprise. */
+  group?: PulleyGroup | null;
   /** Best working set per pulley id; a pulley with nothing logged has no entry. */
   bests: Readonly<Record<string, PulleyBest>>;
   selectedId: string | null;
@@ -207,6 +211,7 @@ export function PulleySheet({
         >
           <Text style={s.title}>{t('pulley.title')}</Text>
           <Text style={s.message}>{t('pulley.hint')}</Text>
+          {group ? <Text style={s.message}>{t(`pulley.shared_${group}`)}</Text> : null}
 
           <ScrollView
             // Capped to the top half, so the field and the add button stay above the keys.

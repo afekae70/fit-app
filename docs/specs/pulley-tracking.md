@@ -1,6 +1,14 @@
 # Spec: Per-pulley tracking for cable exercises
 
 > Status: implemented on branch `pulley-tracking` (local draft — not yet published to an issue tracker)
+>
+> **Changed 2026-11-28 — pulley pools.** Pulleys are no longer offered per exercise. Every cable
+> exercise belongs to one of three pools (`apps/mobile/src/workout/pulleyGroups.ts`): pulldowns,
+> cable rows, and every other cable exercise. A pulley made under any member of a pool is offered
+> to all of them; the sheet says which pool it is. Only the list is shared: "last time", opening
+> sets and each pulley's best set are still read per exercise and per pulley. No schema change —
+> `exercise_pulleys.exercise_key` now records where a pulley was made, and the list is read across
+> the pool's keys. User story 4 below is superseded by this.
 
 ## Problem Statement
 
