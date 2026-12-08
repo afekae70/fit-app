@@ -1087,6 +1087,18 @@ export const en = {
     retry: 'Try now',
     retrying: 'Syncing…',
   },
+  sharedDay: {
+    title: 'A workout shared with you',
+    hint: 'Look it over. It is added to your plan only when you tap save, and you can change anything in it afterwards.',
+    timed: '{{work}}s work, {{rest}}s rest, {{count}} rounds',
+    save: 'Save to my plan',
+    pickGroup: 'Which group should it go in?',
+    newGroup: 'Shared workouts',
+    failed: 'Could not save the workout. Try again.',
+    openInApp: 'Open in the app',
+    broken: 'This link is damaged or incomplete. Ask the sender to send it again.',
+    toPlan: 'To my plan',
+  },
   starter: {
     welcomeTitle: 'A programme to start with',
     welcomeSubtitle:
@@ -1153,6 +1165,10 @@ export const en = {
     workoutCount_one: '1 workout',
     workoutCount_other: '{{count}} workouts',
     deleteDay: 'Delete day',
+    shareDay: 'Share workout',
+    shareDayMessage: 'My "{{name}}" workout on JustFit. Open it to save it to your plan:\n{{url}}',
+    shareDayEmpty: 'This workout has no exercises yet, so there is nothing to share.',
+    shareDayCopied: 'Link copied. Paste it into a message.',
     confirmDeleteDay: 'Remove this day from the plan?',
     prescriptionNote:
       'A plan sets a target, it does not constrain. Add sets, drop them, or swap an exercise — the log records what you actually did.',

@@ -29,6 +29,7 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   View,
   type TextStyle,
@@ -62,6 +63,7 @@ import {
   deletePlan,
   getActivePlan,
   getNextPlanDay,
+  getPlanDay,
   listPlanDayStatus,
   listPlans,
   movePlanDayToPlan,
@@ -72,6 +74,7 @@ import {
   type PlanRow,
 } from '../../src/db/plans.js';
 import { getExecutor, newId } from '../../src/db/provider.js';
+import { encodeSharedDay, sharedDayUrl } from '../../src/plans/sharedDay.js';
 import {
   addMonths,
   addScheduledWorkout,
@@ -457,19 +460,59 @@ export default function PlanScreen() {
     })();
   };
 
-  /** Edit or delete one workout. Renaming lives in the editor, where its exercises are too. */
+  /**
+   * Send one workout as a link that carries it whole (see `src/plans/sharedDay.ts`). A browser
+   * without a share sheet — a desktop one — gets the link copied instead.
+   */
+  const shareDay = useCallback(
+    async (day: DayStatus) => {
+      const full = await getPlanDay(await getExecutor(), day.id);
+      if (!full || full.exercises.length === 0) {
+        await notify({ message: t('plan.shareDayEmpty') });
+        return;
+      }
+      const name = labelFor(day);
+      const message = t('plan.shareDayMessage', {
+        name,
+        url: sharedDayUrl(encodeSharedDay(full, name)),
+      });
+      try {
+        await Share.share({ message });
+      } catch (error) {
+        // Closing the share sheet rejects too, and is not a reason to copy anything.
+        if (Platform.OS !== 'web' || (error as Error)?.name === 'AbortError') return;
+        const copied = await navigator.clipboard?.writeText(message).then(
+          () => true,
+          () => false,
+        );
+        // Neither worked (Safari can refuse both after the async read): show the link itself.
+        await notify({ message: copied ? t('plan.shareDayCopied') : message });
+      }
+    },
+    [notify, t, labelFor],
+  );
+
+  /** Edit, share or delete one workout. Renaming lives in the editor, where its exercises are too. */
   const openDayOptions = useCallback(
     (day: DayStatus) => {
       void (async () => {
         const choice = await ask({
           title: labelFor(day),
-          actions: [{ label: t('common.edit') }, { label: t('plan.deleteDay'), destructive: true }],
+          actions: [
+            { label: t('common.edit') },
+            { label: t('plan.shareDay') },
+            { label: t('plan.deleteDay'), destructive: true },
+          ],
         });
         if (choice === 0) {
           router.push({ pathname: '/plan-day/[id]', params: { id: day.id } });
           return;
         }
-        if (choice !== 1) return;
+        if (choice === 1) {
+          await shareDay(day);
+          return;
+        }
+        if (choice !== 2) return;
 
         const ok = await confirm({
           message: t('plan.confirmDeleteDay'),
@@ -481,7 +524,7 @@ export default function PlanScreen() {
         await reload(month);
       })();
     },
-    [ask, confirm, t, labelFor, reload, month],
+    [ask, confirm, t, labelFor, reload, month, shareDay],
   );
 
   /**
