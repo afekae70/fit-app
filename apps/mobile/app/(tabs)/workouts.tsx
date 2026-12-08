@@ -221,7 +221,7 @@ export default function WorkoutsScreen() {
      * moment the workout ends, and on the way out of the screen.
      */
     if (sessionId !== null) void activateKeepAwakeAsync(WORKOUT_AWAKE_TAG).catch(() => undefined);
-    else void deactivateKeepAwake(WORKOUT_AWAKE_TAG);
+    else void deactivateKeepAwake(WORKOUT_AWAKE_TAG).catch(() => undefined);
     // The watch measures for exactly as long as there is a workout to measure. Asking again for a
     // session that was already open is harmless: the watch treats a second start as the first.
     if (sessionId !== null) startWatchHeartRate();
@@ -236,7 +236,7 @@ export default function WorkoutsScreen() {
       });
     })();
     return () => {
-      void deactivateKeepAwake(WORKOUT_AWAKE_TAG);
+      void deactivateKeepAwake(WORKOUT_AWAKE_TAG).catch(() => undefined);
     };
   }, [sessionId, userId, t]);
   const [startedAt, setStartedAt] = useState<string | null>(null);

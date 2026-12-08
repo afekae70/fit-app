@@ -120,7 +120,7 @@ export function IntervalRunner({
     return () => {
       stopSpeech();
       releaseCues();
-      void deactivateKeepAwake(KEEP_AWAKE_TAG);
+      void deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
     };
   }, []);
 
@@ -129,7 +129,7 @@ export function IntervalRunner({
   useEffect(() => {
     if (state !== null && !finished)
       void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
-    else void deactivateKeepAwake(KEEP_AWAKE_TAG);
+    else void deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
   }, [state, finished]);
 
   // The audio output stays awake exactly while the countdown can make a sound: running, not

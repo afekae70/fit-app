@@ -31,8 +31,16 @@
  * `recovering`, the sign-in screen stays up with that form on it, whichever way the link came.
  */
 
-import { usePathname } from 'expo-router';
-import { useRef, type ReactNode } from 'react';
+import { router, usePathname } from 'expo-router';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ErrorBoundary } from '../components/ErrorBoundary.js';
@@ -47,6 +55,15 @@ import { UnitsProvider } from '../UnitsProvider.js';
 
 export const LOCAL_USER_ID = 'local';
 
+/**
+ * How `/auth/callback` leaves for `/`. Not a bare `router.replace('/')`: the stack draws the tabs
+ * a render before `usePathname()` stops saying `/auth/`, so for that render this gate would still
+ * let the tabs through, without the providers they need, and the crash is caught by an error
+ * boundary that then stays up. Leaving through here shuts the exemption in the same render.
+ */
+const LeaveAuthContext = createContext<() => void>(() => router.replace('/'));
+export const useLeaveAuth = () => useContext(LeaveAuthContext);
+
 export function AppGate({ children }: { children: ReactNode }) {
   const { session, isConfigured, recovering } = useAuth();
   const pathname = usePathname();
@@ -56,8 +73,18 @@ export function AppGate({ children }: { children: ReactNode }) {
   const sawSignedOut = useRef(false);
   if (isConfigured && session === null) sawSignedOut.current = true;
 
-  if (pathname.startsWith('/auth/')) {
-    return <>{children}</>;
+  const onAuthRoute = pathname.startsWith('/auth/');
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!onAuthRoute) setLeaving(false);
+  }, [onAuthRoute]);
+  const leave = useCallback(() => {
+    setLeaving(true);
+    router.replace('/');
+  }, []);
+
+  if (onAuthRoute && !leaving) {
+    return <LeaveAuthContext.Provider value={leave}>{children}</LeaveAuthContext.Provider>;
   }
 
   // Only relevant once configured: the stored session takes a tick to resolve on cold start.

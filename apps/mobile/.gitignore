@@ -42,3 +42,9 @@ yarn-error.*
 
 # Rendered Play Store graphics (store/render.sh)
 store/out/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

@@ -36,6 +36,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -127,6 +128,16 @@ export function RulerPicker({
     place(shown.current, false);
     placed.current = true;
   };
+
+  // On the web `onContentSizeChange` is the content's onLayout, and it does not come again once
+  // the gutters are in: the ruler stayed at its lowest value, and since it reports nothing until
+  // placed, dragging it changed nothing. By this effect the gutters are in the DOM, and scrollTo
+  // lays it out before it scrolls.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || width === 0 || placed.current) return;
+    place(shown.current, false);
+    placed.current = true;
+  }, [width, place]);
 
   // And again if the value is changed from outside — a saved weigh-in arriving late, say.
   useEffect(() => {
@@ -251,7 +262,9 @@ export function RulerPicker({
                   ]}
                 />
                 {major ? (
-                  <Text style={styles.label} numberOfLines={1}>
+                  // No numberOfLines: on the web it adds max-width 100%, clamping the label to
+                  // its 12px tick, so every number showed as "3…".
+                  <Text style={styles.label}>
                     {valueAtIndex(range, index).toFixed(0)}
                   </Text>
                 ) : null}

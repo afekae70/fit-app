@@ -54,7 +54,15 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "//output": "single: one index.html for every route (an SPA). static would render each screen in Node at build time, where expo-sqlite and the native modules cannot load.",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "JustFit",
+      "shortName": "JustFit",
+      "lang": "he",
+      "dir": "rtl",
+      "themeColor": "#161226",
+      "backgroundColor": "#EFEBFA"
     },
     "plugins": [
       "expo-router",

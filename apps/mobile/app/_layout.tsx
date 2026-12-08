@@ -13,7 +13,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -47,6 +47,7 @@ const queryClient = new QueryClient({
 function RootLayoutInner() {
   const { scheme } = useTheme();
   const { i18n } = useTranslation();
+  const pathname = usePathname();
 
   // The stored choice, applied once the app is up. Reading it synchronously before the first
   // render is not possible (SecureStore is async), and no longer necessary: the direction
@@ -83,7 +84,9 @@ function RootLayoutInner() {
               everything below it, which is why no screen pads for the notch any more. */}
           <BrandBar />
           {/* Draws nothing: opens what a tapped notification points at, once the app is up. */}
-          <NotificationRouter />
+          {/* Not on /auth/*: AppGate lets those through before anyone is signed in, with no
+              CurrentUserProvider, and this needs the user (a reset link crashed the screen). */}
+          {pathname.startsWith('/auth/') ? null : <NotificationRouter />}
           <View style={{ flex: 1 }}>
             <Stack
               screenOptions={{

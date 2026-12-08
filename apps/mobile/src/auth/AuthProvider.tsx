@@ -10,6 +10,7 @@
 
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 
 import { resendAllPhotos } from '../db/progressPhotos.js';
 import { getExecutor } from '../db/provider.js';
@@ -58,8 +59,11 @@ export interface AuthState {
 }
 
 /** Where the password-recovery email redirects back into the app (see app/auth/callback.tsx).
- *  The only email this app still sends: signing up no longer waits on one. */
-const AUTH_CALLBACK_URL = 'fitapp://auth/callback';
+ *  The only email this app still sends: signing up no longer waits on one. On the web build it is
+ *  the same route on the site itself: a fitapp:// link opens nothing on an iPhone without the app.
+ *  Each origin used has to be in Supabase's Auth → URL Configuration → Redirect URLs. */
+const AUTH_CALLBACK_URL =
+  Platform.OS === 'web' ? `${window.location.origin}/auth/callback` : 'fitapp://auth/callback';
 
 const AuthContext = createContext<AuthState | null>(null);
 

@@ -85,9 +85,10 @@ export function AnimatedGradientBackground() {
                 presence,
                 t.interpolate({
                   // Each layer is at full strength on its own beat and gone on the others, with
-                  // the ends wrapping so the loop has no seam.
-                  inputRange: [0, 1, 2, 3].map((beat) => (beat - index + 3) % 3),
-                  outputRange: [1, 0, 0, 1],
+                  // the ends wrapping so the loop has no seam. The input range must rise
+                  // monotonically: the web's JS-driven interpolation throws otherwise.
+                  inputRange: [0, 1, 2, 3],
+                  outputRange: [0, 1, 2, 3].map((beat) => (beat % 3 === index ? 1 : 0)),
                   extrapolate: 'clamp',
                 }),
               ),

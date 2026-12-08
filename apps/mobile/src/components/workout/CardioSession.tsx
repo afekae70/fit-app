@@ -91,9 +91,9 @@ export function CardioSession({
   // running, and is released the moment it is not — including on the way out of the screen.
   useEffect(() => {
     if (running) void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
-    else void deactivateKeepAwake(KEEP_AWAKE_TAG);
+    else void deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
     return () => {
-      void deactivateKeepAwake(KEEP_AWAKE_TAG);
+      void deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
     };
   }, [running]);
 

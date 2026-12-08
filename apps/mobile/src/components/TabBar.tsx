@@ -213,7 +213,9 @@ function Lift({
   return (
     <Animated.View pointerEvents="none" style={[s.orb, { transform: [{ translateY }] }]}>
       <Animated.View style={[s.orbFill, { opacity: lift, transform: [{ scale }] }]} />
-      {children}
+      {/* A View, not the bare glyph: on web the absolute fill paints above any unpositioned
+          sibling, and a View there is position: relative, which puts the glyph back on top. */}
+      <View>{children}</View>
     </Animated.View>
   );
 }

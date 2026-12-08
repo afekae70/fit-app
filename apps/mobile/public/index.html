@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: lets the notch and home-indicator insets reach the page as
+         env(safe-area-inset-*), which is what react-native-safe-area-context reads on web.
+         maximum-scale=1: iOS Safari otherwise zooms the page into any input under 16px. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>JustFit</title>
+    <!-- Added to an iPhone's home screen, open full screen like an app, not in a Safari tab. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="JustFit" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background-color: #161226;
+      }
+      body {
+        overflow: hidden;
+        /* No rubber-band bounce of the whole page past its edges, as an app does not. */
+        overscroll-behavior: none;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>JustFit needs JavaScript to run.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

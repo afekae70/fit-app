@@ -11,13 +11,14 @@
  * change of session does not by itself move the `<Stack>` off whichever screen it is showing.
  */
 
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../src/components/Pressable.js';
 import { Text } from '../../src/components/Text.js';
 
+import { useLeaveAuth } from '../../src/auth/AppGate.js';
 import { useAuth } from '../../src/auth/AuthProvider.js';
 import { classifyCallbackParams } from '../../src/auth/callbackParams.js';
 import { AUTH_ERROR_I18N_KEY } from '../../src/auth/friendlyAuthError.js';
@@ -28,6 +29,7 @@ import { fontSize, fontWeight, radius, spacing, type ColorPalette } from '../../
 export default function AuthCallbackScreen() {
   const { t } = useTranslation();
   const { exchangeCode } = useAuth();
+  const leave = useLeaveAuth();
   const params = useLocalSearchParams<{
     code?: string;
     type?: string;
@@ -43,34 +45,39 @@ export default function AuthCallbackScreen() {
   const handled = useRef(false);
 
   useEffect(() => {
+    // On the web a failed link goes straight to sign-in instead of explaining itself: its URL
+    // stays in the tab, and a browser that restores the tab would show "link expired" on every
+    // opening of the site. Only on the phone is an email link followed once and then gone.
+    const fail = (key: string) => (Platform.OS === 'web' ? leave() : setErrorKey(key));
+
     if (handled.current) return;
     handled.current = true;
 
     const classification = classifyCallbackParams(params);
     if (classification.kind !== 'code') {
-      setErrorKey('link_expired');
+      fail('link_expired');
       return;
     }
 
     void (async () => {
       const result = await exchangeCode(classification.code);
       if (result.error) {
-        setErrorKey(result.error);
+        fail(result.error);
         return;
       }
 
       // A reset has set `recovering` by now, so `/` is the new-password form rather than the
       // tabs. A code that was not a reset (none is sent today) has simply signed them in.
-      router.replace('/');
+      leave();
     })();
-  }, [params, exchangeCode]);
+  }, [params, exchangeCode, leave]);
 
   if (errorKey) {
     return (
       <View style={styles.screen}>
         <Banner tone="warning">{t(AUTH_ERROR_I18N_KEY[errorKey] ?? AUTH_ERROR_I18N_KEY.unknown!)}</Banner>
         <Pressable
-          onPress={() => router.replace('/')}
+          onPress={leave}
           style={styles.button}
           accessibilityRole="button"
         >

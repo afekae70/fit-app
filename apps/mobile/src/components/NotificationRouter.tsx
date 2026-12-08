@@ -12,7 +12,7 @@
  */
 
 import * as Notifications from 'expo-notifications';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
@@ -28,7 +28,8 @@ import { refreshWeeklyReminder } from '../notifications.js';
 
 function open(response: Notifications.NotificationResponse | null): void {
   const target = notificationTarget(response?.notification.request.content.data);
-  if (target) router.push(target);
+  // notificationTarget only returns paths from its ALLOWED list, all of them real routes.
+  if (target) router.push(target as Href);
 }
 
 export function NotificationRouter() {

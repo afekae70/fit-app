@@ -1,0 +1,16 @@
+// The web build (for iPhone users) on Cloudflare: a Worker that only serves the static export.
+// Deploy: npm run build:web, then npx wrangler deploy (from apps/mobile).
+{
+  "name": "justfittraining",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "dist",
+    // web.output is "single": every route is index.html, so a refresh on /workouts must not 404.
+    "not_found_handling": "single-page-application"
+  },
+  // The zone is in this same Cloudflare account, so Cloudflare adds the DNS record and certificate.
+  "routes": [
+    { "pattern": "justfittraining.com", "custom_domain": true },
+    { "pattern": "www.justfittraining.com", "custom_domain": true }
+  ]
+}

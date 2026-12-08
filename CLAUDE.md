@@ -58,6 +58,22 @@ load cannot repaint on a light/dark switch.
 `en.ts` is typed against `he.ts`. A key in one and not the other is a compile error, which is the
 point — a missing string should not be discovered at runtime in whichever screen used it.
 
+### The same app runs on the web (for iPhone users)
+
+`npm run web --workspace @fit/mobile` serves it; `npm run deploy:web` exports and publishes it to
+https://justfittraining.com, a Cloudflare Worker serving the static export (`wrangler.jsonc`;
+`web.output: "single"`, an SPA, hence `not_found_handling: "single-page-application"`). Two modules have no usable web build and are
+swapped by `metro.config.js` on web only: `expo-sqlite` → `src/web/sqlite.ts` (sql.js, saved to
+IndexedDB, so no COOP/COEP headers are needed, which Safari would make strict) and
+`expo-secure-store` → `src/web/secureStore.ts` (localStorage, no biometrics). Anything else
+native must not throw on web: catch it, or check `Platform.OS`. Not on web: Bluetooth scale,
+watch heart rate, Health Connect, widgets, shortcuts, haptics, screenshot blocking.
+
+Two web-only traps: RN-web's **dev** server drops `direction` from `StyleSheet.create` (the
+production build keeps it), so judge anything pinned `direction: 'ltr'` on an export
+(`npm run build:web` + `npx expo serve`), not on `expo start`. And JS-driven interpolation
+throws on a non-monotonic `inputRange`, where the native driver let it pass.
+
 ### Schema changes need a migration, not just a schema edit
 
 `CREATE_SCHEMA_SQL` only runs on a fresh database. Real devices have real workout data, so a new

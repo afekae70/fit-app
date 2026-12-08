@@ -34,6 +34,16 @@ config.resolver.nodeModulesPaths = [
 // resolves to packages/shared/src/calculations/index.ts.
 config.resolver.unstable_enablePackageExports = true;
 
+// Web: sql.js ships its SQLite as a .wasm file (see src/web/sqlite.ts).
+config.resolver.assetExts.push('wasm');
+
+// Web only: modules with no usable web build, replaced by stand-ins in src/web. Native builds
+// never see these.
+const WEB_STAND_INS = {
+  'expo-sqlite': path.resolve(projectRoot, 'src/web/sqlite.ts'),
+  'expo-secure-store': path.resolve(projectRoot, 'src/web/secureStore.ts'),
+};
+
 /**
  * Allow TypeScript's ESM import style (`./foo.js` referring to `./foo.ts`).
  *
@@ -50,6 +60,10 @@ const originalResolveRequest = config.resolver.resolveRequest;
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolve = originalResolveRequest ?? context.resolveRequest;
+
+  if (platform === 'web' && WEB_STAND_INS[moduleName]) {
+    return { type: 'sourceFile', filePath: WEB_STAND_INS[moduleName] };
+  }
 
   try {
     return resolve(context, moduleName, platform);
