@@ -43,7 +43,7 @@ import {
 } from '../food/waterButtons.js';
 import { adoptLegacyWaterButtons } from '../food/waterButtonsStore.js';
 import { getWaterButtons, setWaterButtons } from '../db/waterButtons.js';
-import { onProfilePulled } from '../sync/profileEvents.js';
+import { onProfilePulled, onRowsPulled } from '../sync/profileEvents.js';
 import { syncProfileNow } from '../sync/profileSyncRunner.js';
 import { hapticLight, hapticSuccess } from '../haptics.js';
 import { useTheme } from '../ThemeProvider.js';
@@ -106,6 +106,8 @@ export function WaterCard({
   // Buttons set on another phone of this account arrive through the profile sync, while the card
   // may already be showing.
   useEffect(() => onProfilePulled(() => void load()), [load]);
+  // And water drunk on another device.
+  useEffect(() => onRowsPulled(() => void load()), [load]);
 
   // On every return to the screen, and whenever the day shown changes.
   useFocusEffect(

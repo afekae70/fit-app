@@ -2,12 +2,17 @@
  * When a sync happens, and what the rest of the app can see of it.
  *
  * The engine itself decides nothing about scheduling; this is the only place that does. It runs a
- * sync on three occasions, chosen because each is a moment the user either just produced data
+ * sync on these occasions, chosen because each is a moment the user either just produced data
  * worth saving or is about to look at data that might be stale:
  *
  *   - **Sign-in** — a new device has an empty database and needs the history.
  *   - **Foreground** — the other phone may have logged a workout while this one was in a pocket.
+ *   - **Background** — what was just logged leaves as the app is left, not on its next opening,
+ *     so the phone and the website (open side by side, say) see each other's water within moments.
+ *   - **Every minute while in front** — for two devices both open at once.
  *   - **On request** — the pull-to-refresh already on the settings screen.
+ *
+ * Rows that came down are announced (`onRowsPulled`), so a screen already showing redraws.
  *
  * Notably *not* on every write. Logging a set is not a moment to spend the user's battery and
  * data on a round trip, and a workout is a burst of twenty of them. The push is a delta keyed on
@@ -28,6 +33,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 import { getSupabaseClient } from '../auth/client.js';
 import { getExecutor } from '../db/provider.js';
 import { runSync, type SyncResult } from './engine.js';
+import { announceRowsPulled } from './profileEvents.js';
 import { shareTargetsIfChanged } from '../coaching/sharing.js';
 import { syncProgressPhotosNow } from '../progressPhotos/photoSync.js';
 import { syncProfileNow } from './profileSyncRunner.js';
@@ -56,6 +62,9 @@ const SyncContext = createContext<SyncState | null>(null);
 
 /** How many refused rows are written to the log from one run. */
 const REFUSALS_LOGGED = 20;
+
+/** How often a sync runs while the app is in front. A run is a delta: about twenty small requests. */
+const SYNC_EVERY_MS = 60_000;
 
 export function SyncProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus>(() =>
@@ -116,6 +125,7 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
       // and never throw.
       await syncProgressPhotosNow(userId);
       await shareTargetsIfChanged(userId);
+      if (result.pulled > 0) announceRowsPulled();
       setStatus(
         result.refused.length > 0
           ? { kind: 'partial', refused: result.refused.length, lastSyncedAt: result.syncedAt }
@@ -174,9 +184,18 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     let previous = AppState.currentState;
     const subscription = AppState.addEventListener('change', (next: AppStateStatus) => {
       if (previous.match(/inactive|background/) && next === 'active') void syncNow();
+      // Leaving: send what was just logged now. `background` only, for the reason above.
+      if (previous === 'active' && next === 'background') void syncNow();
       previous = next;
     });
     return () => subscription.remove();
+  }, [syncNow]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') void syncNow();
+    }, SYNC_EVERY_MS);
+    return () => clearInterval(timer);
   }, [syncNow]);
 
   return <SyncContext.Provider value={{ status, syncNow }}>{children}</SyncContext.Provider>;

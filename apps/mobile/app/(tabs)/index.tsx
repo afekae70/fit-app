@@ -12,7 +12,7 @@
  */
 
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Barbell, CalendarBlank, ForkKnife, Scales, Sparkle } from 'phosphor-react-native';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -23,6 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/auth/AuthProvider.js';
 import { useCurrentUserId } from '../../src/auth/CurrentUserProvider.js';
 import { useAvatar } from '../../src/profile/useAvatar.js';
+import { onRowsPulled } from '../../src/sync/profileEvents.js';
 import { useSync } from '../../src/sync/SyncProvider.js';
 import { SyncTrouble } from '../../src/sync/SyncTrouble.js';
 import { weekForWidget, writeWidgetSnapshot } from '../../src/widget/snapshot.js';
@@ -187,6 +188,9 @@ export default function TodayScreen() {
       void load();
     }, [load]),
   );
+
+  // And when a sync brings down something logged on another device while this is showing.
+  useEffect(() => onRowsPulled(() => void load()), [load]);
 
   const { syncNow } = useSync();
   // Pulling down means "is this current?", and the honest answer includes the cloud: a plan a

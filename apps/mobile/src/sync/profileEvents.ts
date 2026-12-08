@@ -23,3 +23,21 @@ export function onProfilePulled(listener: () => void): () => void {
 export function announceProfilePulled(): void {
   for (const listener of [...listeners]) listener();
 }
+
+/*
+ * The same for rows: a sync brought down something from another device (water, a workout) while
+ * a screen was already showing. Screens that only reload on focus would keep the old numbers.
+ */
+const rowListeners = new Set<() => void>();
+
+/** Be told when sync has written rows from the server. Returns the way to stop. */
+export function onRowsPulled(listener: () => void): () => void {
+  rowListeners.add(listener);
+  return () => {
+    rowListeners.delete(listener);
+  };
+}
+
+export function announceRowsPulled(): void {
+  for (const listener of [...rowListeners]) listener();
+}
