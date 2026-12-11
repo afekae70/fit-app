@@ -1297,3 +1297,25 @@ describe('migration 27 — pulleys for cable exercises', () => {
     }
   });
 });
+
+describe('migration 28 — rep targets', () => {
+  it('makes the same table a fresh install gets, and can run twice', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(28);
+    const upgraded = new DatabaseSync(':memory:');
+    applyMigration(upgraded, MIGRATIONS[28] ?? '');
+    expect(() => applyMigration(upgraded, MIGRATIONS[28] ?? '')).not.toThrow();
+    const fresh = new DatabaseSync(':memory:');
+    fresh.exec(CREATE_SCHEMA_SQL.replace(/PRAGMA journal_mode = WAL;/, ''));
+
+    const columns = (db: typeof upgraded) =>
+      db
+        .prepare(
+          `SELECT name, type, "notnull", dflt_value, pk FROM pragma_table_info('rep_targets') ORDER BY cid`,
+        )
+        .all();
+    expect(columns(upgraded)).toEqual(columns(fresh));
+    expect(columns(fresh).length).toBe(4);
+    upgraded.close();
+    fresh.close();
+  });
+});

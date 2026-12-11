@@ -116,6 +116,7 @@ import {
 } from '../../src/db/pulleys.js';
 import { PulleySheet } from '../../src/components/workout/PulleySheet.js';
 import { isExerciseStalling } from '../../src/db/progression.js';
+import { getRepTargets, repTargetFor, type RepTargets } from '../../src/db/repTargets.js';
 import { getSessionType, hasType } from '../../src/db/sessionType.js';
 import {
   addExerciseToSession,
@@ -250,6 +251,8 @@ export default function WorkoutsScreen() {
   // Keyed by exercise key, like `previous`. Recomputed on reload rather than per render: it is
   // several queries deep and the answer only changes when a session is finished.
   const [stalling, setStalling] = useState<Record<string, boolean>>({});
+  // The person's own reps-to-add-weight, the top of the range when the plan gives none.
+  const [repTargets, setRepTargets] = useState<RepTargets>({ defaultReps: null, byExercise: {} });
   // The best each exercise had been lifted before this workout: what a set has to beat to be
   // a record. A key that is missing has not been read yet, which is not the same as `null`,
   // "never lifted" — see `recordSetIndex`.
@@ -472,7 +475,9 @@ export default function WorkoutsScreen() {
           type,
         );
       }
+      const nextRepTargets = await getRepTargets(db, userId);
       if (!latestReload.isCurrent(ticket)) return loaded;
+      setRepTargets(nextRepTargets);
       setPrevious(nextPrevious);
       setPulleys(nextPulleys);
       setPulleyBests(nextPulleyBests);
@@ -1173,14 +1178,14 @@ export default function WorkoutsScreen() {
           .filter((set) => set.is_warmup === 0)
           .map((set) => ({ weightKg: set.weight_kg, reps: set.reps, rpe: set.rpe })),
         repsMin: prescription?.target_reps_min,
-        repsMax: prescription?.target_reps_max,
+        repsMax: prescription?.target_reps_max ?? repTargetFor(repTargets, exercise.exercise_key),
         movementPattern: seed.movementPattern,
         loadType: seed.loadType,
         isStalling: stalling[exercise.exercise_key] ?? false,
       });
     }
     return out;
-  }, [exercises, previous, targets, stalling]);
+  }, [exercises, previous, targets, stalling, repTargets]);
 
   /**
    * One set's menu: change what it counts as, or take it out.

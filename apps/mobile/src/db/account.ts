@@ -34,6 +34,7 @@ const USER_TABLES = [
   'water_entries',
   'saved_meals',
   'exercise_pulleys',
+  'rep_targets',
   'progress_photos',
   'nutrition_targets',
   'body_metrics',

@@ -26,7 +26,7 @@
  * TEXT (lexicographically sortable, which is what the history queries rely on).
  */
 
-export const SCHEMA_VERSION = 27;
+export const SCHEMA_VERSION = 28;
 
 /**
  * Incremental migrations, keyed by the version they upgrade TO.
@@ -582,6 +582,23 @@ CREATE INDEX IF NOT EXISTS locations_user_idx ON locations (user_id);
       ON exercise_pulleys (user_id, exercise_key);
     ALTER TABLE session_exercises ADD COLUMN pulley_id TEXT;
   `,
+
+  /*
+   * 28 — rep targets: the reps at which a lift is ready for more weight.
+   *
+   * One row per exercise the person set a number for, and one under exercise_key '*' for the
+   * number every other exercise uses. No row at all is "not set", and then nothing changes.
+   * This phone only, like 26 and 27: not in sync/tables.ts.
+   */
+  28: `
+    CREATE TABLE IF NOT EXISTS rep_targets (
+      user_id      TEXT NOT NULL,
+      exercise_key TEXT NOT NULL,
+      reps         INTEGER NOT NULL,
+      updated_at   TEXT NOT NULL,
+      PRIMARY KEY (user_id, exercise_key)
+    );
+  `,
 };
 
 export const CREATE_SCHEMA_SQL = `
@@ -938,6 +955,16 @@ CREATE TABLE IF NOT EXISTS exercise_pulleys (
 
 CREATE INDEX IF NOT EXISTS exercise_pulleys_user_exercise_idx
   ON exercise_pulleys (user_id, exercise_key);
+
+-- The reps at which a lift is ready for more weight (migration 28). '*' is the default for
+-- every exercise without its own row. Kept on this phone, not synced.
+CREATE TABLE IF NOT EXISTS rep_targets (
+  user_id      TEXT NOT NULL,
+  exercise_key TEXT NOT NULL,
+  reps         INTEGER NOT NULL,
+  updated_at   TEXT NOT NULL,
+  PRIMARY KEY (user_id, exercise_key)
+);
 
 CREATE TABLE IF NOT EXISTS progress_photos (
   id          TEXT PRIMARY KEY NOT NULL,

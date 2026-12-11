@@ -23,6 +23,7 @@ import { useReduceMotion } from '../../src/components/motion.js';
 import { useTabBarScroll } from '../../src/components/TabBarScroll.js';
 import { Card, Hint, ScreenHeader, SectionTitle, SkeletonScreen } from '../../src/components/ui.js';
 import { MonthlyReviewCard } from '../../src/components/MonthlyReviewCard.js';
+import { RepTargetCard } from '../../src/components/RepTargetCard.js';
 import { WeekSummaryLink } from '../../src/components/WeekSummaryLink.js';
 import {
   ConsistencyGrid,
@@ -177,6 +178,9 @@ export default function ProgressScreen() {
       {/* First: every exercise of the month, where it is progressing and where it is stuck,
           and what to try for the stuck ones. Asked for as the heart of this screen. */}
       {/* The week in a few numbers, a tap away; the Saturday reminder opens it too. */}
+      {/* Asked for at the top: which lifts reached their rep target and are ready for more weight. */}
+      <RepTargetCard refreshKey={refreshKey} />
+
       <WeekSummaryLink />
 
       <MonthlyReviewCard index={0} refreshKey={refreshKey} />
