@@ -1,5 +1,7 @@
 // The web build (for iPhone users) on Cloudflare: a Worker that only serves the static export.
-// Deploy: npm run build:web, then npx wrangler deploy (from apps/mobile).
+// Deploy: npm run deploy:web (from apps/mobile). It also copies the coaches' site (docs/coach,
+// the build GitHub Pages serves) into dist/coaches, so it is at justfittraining.com/coaches/.
+// Not /coach: that is the app's own AI coach screen, and a static folder there would win on refresh.
 {
   "name": "justfittraining",
   "compatibility_date": "2026-12-03",

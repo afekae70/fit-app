@@ -62,7 +62,9 @@ point — a missing string should not be discovered at runtime in whichever scre
 
 `npm run web --workspace @fit/mobile` serves it; `npm run deploy:web` exports and publishes it to
 https://justfittraining.com, a Cloudflare Worker serving the static export (`wrangler.jsonc`;
-`web.output: "single"`, an SPA, hence `not_found_handling: "single-page-application"`). Two modules have no usable web build and are
+`web.output: "single"`, an SPA, hence `not_found_handling: "single-page-application"`). The same
+deploy copies the coaches' site (`docs/coach`) to `/coaches/`; never put a static folder at a
+path the app routes itself (`/coach` is the AI coach screen). Two modules have no usable web build and are
 swapped by `metro.config.js` on web only: `expo-sqlite` → `src/web/sqlite.ts` (sql.js, saved to
 IndexedDB, so no COOP/COEP headers are needed, which Safari would make strict) and
 `expo-secure-store` → `src/web/secureStore.ts` (localStorage, no biometrics). Anything else
