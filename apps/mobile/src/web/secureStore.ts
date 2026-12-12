@@ -7,22 +7,30 @@
  * (auth/appLock.ts) reports itself unavailable instead of storing a value it could not protect.
  */
 
-export async function getItemAsync(key: string): Promise<string | null> {
-  return localStorage.getItem(key);
+/*
+ * Promises built with `new Promise`, not `async` functions with nothing to await (which the lint
+ * rejects). Same behaviour either way, and it matters: localStorage throws when it is full or
+ * switched off, and callers such as ThemeProvider handle that with `.catch()`, so the throw has
+ * to arrive as a rejection rather than escape synchronously. The Promise constructor turns a
+ * throw inside it into a rejection exactly as an async function does.
+ */
+
+export function getItemAsync(key: string): Promise<string | null> {
+  return new Promise((resolve) => resolve(localStorage.getItem(key)));
 }
 
-export async function setItemAsync(key: string, value: string): Promise<void> {
-  localStorage.setItem(key, value);
+export function setItemAsync(key: string, value: string): Promise<void> {
+  return new Promise((resolve) => resolve(localStorage.setItem(key, value)));
 }
 
-export async function deleteItemAsync(key: string): Promise<void> {
-  localStorage.removeItem(key);
+export function deleteItemAsync(key: string): Promise<void> {
+  return new Promise((resolve) => resolve(localStorage.removeItem(key)));
 }
 
 export function canUseBiometricAuthentication(): boolean {
   return false;
 }
 
-export async function isAvailableAsync(): Promise<boolean> {
-  return true;
+export function isAvailableAsync(): Promise<boolean> {
+  return Promise.resolve(true);
 }

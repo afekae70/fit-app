@@ -81,4 +81,21 @@ describe('web sqlite stand-in', () => {
     await db.execAsync('COMMIT;');
     expect(await db.getAllAsync('SELECT v FROM t')).toEqual([{ v: 1 }]);
   });
+
+  // sql.js throws synchronously. expo-sqlite reports a bad statement as a rejected promise, and
+  // callers chain `.catch()` on that, so the throw must never escape the call itself.
+  it('reports a bad statement as a rejected promise, never a synchronous throw', async () => {
+    const db = await openDatabaseAsync('bad.db');
+    let exec: Promise<void> | undefined;
+    let run: Promise<void> | undefined;
+    let all: Promise<unknown[]> | undefined;
+    expect(() => {
+      exec = db.execAsync('NOT SQL;');
+      run = db.runAsync('INSERT INTO missing VALUES (1)');
+      all = db.getAllAsync('SELECT * FROM missing');
+    }).not.toThrow();
+    await expect(exec).rejects.toThrow(/syntax error/);
+    await expect(run).rejects.toThrow(/no such table/);
+    await expect(all).rejects.toThrow(/no such table/);
+  });
 });

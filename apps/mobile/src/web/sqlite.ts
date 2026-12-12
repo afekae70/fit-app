@@ -27,7 +27,7 @@ function idb(): Promise<IDBDatabase> {
     const request = indexedDB.open(IDB_NAME, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(IDB_STORE);
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onerror = () => reject(request.error ?? new Error('Opening IndexedDB failed'));
   });
 }
 
@@ -36,7 +36,7 @@ async function idbRequest<T>(mode: IDBTransactionMode, run: (store: IDBObjectSto
   return new Promise((resolve, reject) => {
     const request = run(conn.transaction(IDB_STORE, mode).objectStore(IDB_STORE));
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'));
   });
 }
 
@@ -62,19 +62,35 @@ class WebSQLiteDatabase {
     });
   }
 
-  async execAsync(sql: string): Promise<void> {
-    if (/^\s*BEGIN\b/i.test(sql)) this.inTransaction = true;
-    this.db.exec(sql);
-    if (/^\s*(COMMIT|END|ROLLBACK)\b/i.test(sql)) this.inTransaction = false;
-    this.scheduleSave();
+  /*
+   * sql.js is synchronous; these keep expo-sqlite's promise API. Each is a `new Promise` rather
+   * than an `async` method with nothing to await (which the lint rejects), with the same effect:
+   * a bad statement throws inside the constructor and arrives as a rejection, as callers expect.
+   */
+
+  execAsync(sql: string): Promise<void> {
+    return new Promise((resolve) => {
+      if (/^\s*BEGIN\b/i.test(sql)) this.inTransaction = true;
+      this.db.exec(sql);
+      if (/^\s*(COMMIT|END|ROLLBACK)\b/i.test(sql)) this.inTransaction = false;
+      this.scheduleSave();
+      resolve();
+    });
   }
 
-  async runAsync(sql: string, params: Params = []): Promise<void> {
-    this.db.run(sql, params);
-    this.scheduleSave();
+  runAsync(sql: string, params: Params = []): Promise<void> {
+    return new Promise((resolve) => {
+      this.db.run(sql, params);
+      this.scheduleSave();
+      resolve();
+    });
   }
 
-  async getAllAsync<T>(sql: string, params: Params = []): Promise<T[]> {
+  getAllAsync<T>(sql: string, params: Params = []): Promise<T[]> {
+    return new Promise((resolve) => resolve(this.getAll<T>(sql, params)));
+  }
+
+  private getAll<T>(sql: string, params: Params): T[] {
     const statement = this.db.prepare(sql, params);
     try {
       const rows: T[] = [];
@@ -112,7 +128,11 @@ export type SQLiteBindParams = Params;
 export async function openDatabaseAsync(name: string): Promise<WebSQLiteDatabase> {
   const [SQL, saved] = await Promise.all([
     initSqlJs({ locateFile: wasmUrl }),
-    idbRequest<Uint8Array | undefined>('readonly', (store) => store.get(name)),
+    // IDBObjectStore#get is typed `any`; what was put there is the bytes from db.export().
+    idbRequest<Uint8Array | undefined>(
+      'readonly',
+      (store) => store.get(name) as IDBRequest<Uint8Array | undefined>,
+    ),
   ]);
   return new WebSQLiteDatabase(new SQL.Database(saved), name);
 }
