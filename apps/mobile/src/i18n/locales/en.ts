@@ -546,6 +546,7 @@ export const en = {
   },
   home: {
     workoutSlot: 'Workout {{slot}} of {{slots}} today',
+    chooseWorkout: '{{count}} workouts today. Pick one to start',
     missedYesterday: 'Yesterday ({{day}}) was missed',
     greetingMorning: 'Good morning',
     greetingAfternoon: 'Good afternoon',

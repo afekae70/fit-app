@@ -215,13 +215,21 @@ export default function TodayScreen() {
    * An already-open session wins: starting a second would strand the first unfinished, and
    * resuming is what someone returning mid-workout expects anyway.
    */
-  const startWorkout = useCallback(() => {
-    void hapticLight();
-    // Reuse the workout already loaded for this screen rather than reading it again.
-    void (async () => {
-      await startWorkoutFromState(await getExecutor(), userId, data?.workout?.planDayId);
-    })();
-  }, [userId, data]);
+  const startPlanDay = useCallback(
+    (planDayId: string | null | undefined) => {
+      void hapticLight();
+      void (async () => {
+        await startWorkoutFromState(await getExecutor(), userId, planDayId);
+      })();
+    },
+    [userId],
+  );
+
+  // Reuse the workout already loaded for this screen rather than reading it again.
+  const startWorkout = useCallback(
+    () => startPlanDay(data?.workout?.planDayId),
+    [startPlanDay, data],
+  );
 
   return (
     // This screen had nothing to type into until the water card grew a field for an amount of
@@ -281,7 +289,7 @@ export default function TodayScreen() {
                   tomorrow, which is exactly the day it was not planned for. */}
                 {data.workout ? (
                   <FadeSlideIn index={1}>
-                    <TodayWorkoutCard workout={data.workout} onStart={startWorkout} />
+                    <TodayWorkoutCard workout={data.workout} onStart={startPlanDay} />
                   </FadeSlideIn>
                 ) : null}
                 <FadeSlideIn index={1}>
@@ -296,7 +304,7 @@ export default function TodayScreen() {
                 {/* Staggered in the order they are read: what to train, then the streak that argues
                   for doing it, then the week behind it. */}
                 <FadeSlideIn index={0}>
-                  <TodayWorkoutCard workout={data.workout} onStart={startWorkout} />
+                  <TodayWorkoutCard workout={data.workout} onStart={startPlanDay} />
                 </FadeSlideIn>
                 <FadeSlideIn index={1}>
                   <StreakCard days={data.strip} monthWeeks={data.monthWeeks} />

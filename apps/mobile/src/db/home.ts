@@ -131,7 +131,8 @@ export async function getTrainedToday(
   };
 }
 
-export interface TodayWorkout {
+/** One workout that can be started today: what the home card shows about it. */
+export interface TodayWorkoutOption {
   planDayId: string;
   planName: string;
   dayName: string;
@@ -140,6 +141,19 @@ export interface TodayWorkout {
   estimatedMinutes: number;
   /** Every exercise name in order — the screen shows the first two and counts the rest. */
   exerciseNames: string[];
+}
+
+export interface TodayWorkout extends TodayWorkoutOption {
+  /**
+   * Every workout still to do today, this one first, in the order they were put on the day.
+   *
+   * One on an ordinary day. With two or more the home card lets the person pick which to start,
+   * rather than offering only the first and holding the second back until it is done: the order
+   * on the calendar is the order they were added, not a decision about which comes first.
+   * Everything else that reads this function — the widget, the shortcuts, the bar's centre
+   * button, the reminders — still takes the first, as before.
+   */
+  options: TodayWorkoutOption[];
   /**
    * Which of today's workouts this is, and how many there are. 1 of 1 on an ordinary day; the
    * card only mentions it when there is more than one, so a second workout is not a surprise.
@@ -244,20 +258,42 @@ export async function getTodayWorkout(
   const day = candidates[slotIndex] ?? null;
   if (!day) return null;
 
-  const exercises = await listPlanDayExercises(db, day.id);
-  if (exercises.length === 0) return null;
+  const describe = async (d: PlanDayRow): Promise<TodayWorkoutOption | null> => {
+    const exercises = await listPlanDayExercises(db, d.id);
+    if (exercises.length === 0) return null;
+    const setCount = exercises.reduce((sum, e) => sum + (e.target_sets ?? DEFAULT_SETS), 0);
+    return {
+      planDayId: d.id,
+      planName: planNameOf.get(d.id) ?? plan?.name ?? '',
+      dayName: dayLabel(d),
+      exerciseCount: exercises.length,
+      setCount,
+      estimatedMinutes: Math.round(setCount * MINUTES_PER_SET),
+      exerciseNames: exercises.map((e) => displayName(e.exercise_key)),
+    };
+  };
 
-  const setCount = exercises.reduce((sum, e) => sum + (e.target_sets ?? DEFAULT_SETS), 0);
+  const first = await describe(day);
+  if (!first) return null;
+
+  // The rest of what is still owed today. As many as there are sessions left to train, so a
+  // freestyle session that stood in for one of today's workouts still counts against the day,
+  // exactly as it does for `first` above. Empty workouts are left out: there is nothing to start.
+  const left = candidates.length - trainedToday.length;
+  const others = candidates
+    .filter((d) => !doneIds.has(d.id) && d.id !== day.id)
+    .slice(0, left - 1);
+  const options = [first];
+  for (const other of others) {
+    const option = await describe(other);
+    if (option) options.push(option);
+  }
+
   const missed = missedPosition === null ? null : days[missedPosition] ?? null;
 
   return {
-    planDayId: day.id,
-    planName: planNameOf.get(day.id) ?? plan?.name ?? '',
-    dayName: dayLabel(day),
-    exerciseCount: exercises.length,
-    setCount,
-    estimatedMinutes: Math.round(setCount * MINUTES_PER_SET),
-    exerciseNames: exercises.map((e) => displayName(e.exercise_key)),
+    ...first,
+    options,
     slot: slotIndex + 1,
     slots: candidates.length,
     missedYesterday: missed ? dayLabel(missed) : null,

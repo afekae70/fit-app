@@ -463,6 +463,28 @@ describe('getTodayWorkout', () => {
       expect((await getTodayWorkout(db, USER, NOW))?.dayName).toBe('דחיפה A');
     });
 
+    it('lists both as choices, the first one first', async () => {
+      const { push, abs } = await twoToday();
+      const today = await getTodayWorkout(db, USER, NOW);
+      expect(today?.options.map((o) => o.planDayId)).toEqual([push, abs]);
+      expect(today?.options.map((o) => o.dayName)).toEqual(['דחיפה A', 'בטן']);
+      expect(today?.options[1]?.setCount).toBe(1);
+    });
+
+    it('leaves a trained one out of the choices', async () => {
+      const { push, abs } = await twoToday();
+      await logWorkout('2026-08-05T07:00:00', [{ exercise: 'Barbell Bench Press', weight: 80, reps: 5 }], {
+        planDayId: push,
+      });
+      expect((await getTodayWorkout(db, USER, NOW))?.options.map((o) => o.planDayId)).toEqual([abs]);
+    });
+
+    it('offers one choice after an unplanned session stood in for the other', async () => {
+      const { push } = await twoToday();
+      await logWorkout('2026-08-05T07:00:00', [{ exercise: 'Barbell Row', weight: 60, reps: 8 }]);
+      expect((await getTodayWorkout(db, USER, NOW))?.options.map((o) => o.planDayId)).toEqual([push]);
+    });
+
     it('counts training from yesterday as nothing for today', async () => {
       const { push } = await twoToday();
       await logWorkout('2026-08-04T07:00:00', [{ exercise: 'Barbell Bench Press', weight: 80, reps: 5 }], {

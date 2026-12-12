@@ -15,7 +15,7 @@
 import { Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   StyleSheet,
@@ -31,6 +31,7 @@ import {
   macroShares,
   type StripDay,
   type TodayWorkout,
+  type TodayWorkoutOption,
   type TrainedToday,
   type WeekSummary, type MonthWeeks } from '../../db/home.js';
 import type { TargetsResult } from '../../db/metrics.js';
@@ -111,21 +112,38 @@ export function GreetingRow({
 
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Today's workout, and the one button that starts it.
+ *
+ * With two or more still to do today the card asks which, in a row of choices under the heading,
+ * and everything below — the plan, the numbers, the exercises, the button — follows the one
+ * picked. The first is picked to begin with, so a single tap on Start still does what it always
+ * did. It used to offer only the first and hold the rest back until it was done, which made the
+ * order they happened to be added to the calendar the order they had to be trained in.
+ */
 export function TodayWorkoutCard({
   workout,
   onStart,
 }: {
   workout: TodayWorkout;
-  onStart: () => void;
+  /** Start this plan day — the one chosen on the card. */
+  onStart: (planDayId: string) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const s = useMemo(() => createStyles(colors), [colors]);
 
+  const choosing = workout.options.length > 1;
+  const [pickedId, setPickedId] = useState(workout.planDayId);
+  // A choice that is no longer on offer (trained since, or taken off the day) falls back to the
+  // first, rather than leaving the card describing a workout it cannot start.
+  const picked: TodayWorkoutOption =
+    workout.options.find((option) => option.planDayId === pickedId) ?? workout;
+
   // Two names, then a count. The card answers "what am I doing today" at a glance; a full list
   // of eight exercises is the workout screen's job, not this one's.
-  const shown = workout.exerciseNames.slice(0, 2);
-  const overflow = workout.exerciseNames.length - shown.length;
+  const shown = picked.exerciseNames.slice(0, 2);
+  const overflow = picked.exerciseNames.length - shown.length;
 
   return (
     <View style={s.todayCard}>
@@ -141,20 +159,25 @@ export function TodayWorkoutCard({
       <View style={s.todayHeader}>
         <View style={s.todayHeaderText}>
           <Text style={s.kicker}>
-            {t('home.todayKicker', { plan: workout.planName })}
+            {t('home.todayKicker', { plan: picked.planName })}
           </Text>
-          <Text style={s.workoutTitle}>{workout.dayName}</Text>
-          {/* Only said when there is more than one — "workout 1 of 1" is noise. */}
-          {workout.slots > 1 ? (
+          <Text style={s.workoutTitle}>{picked.dayName}</Text>
+          {/* Only said when there is more than one — "workout 1 of 1" is noise. While there is a
+              choice to make, the line says that instead: which slot is beside the point. */}
+          {choosing ? (
+            <Text style={s.workoutMeta}>
+              {t('home.chooseWorkout', { count: workout.options.length })}
+            </Text>
+          ) : workout.slots > 1 ? (
             <Text style={s.workoutMeta}>
               {t('home.workoutSlot', { slot: workout.slot, slots: workout.slots })}
             </Text>
           ) : null}
           <Text style={s.workoutMeta}>
             {t('home.workoutMeta', {
-              exercises: workout.exerciseCount,
-              sets: workout.setCount,
-              minutes: workout.estimatedMinutes,
+              exercises: picked.exerciseCount,
+              sets: picked.setCount,
+              minutes: picked.estimatedMinutes,
             })}
           </Text>
         </View>
@@ -174,6 +197,39 @@ export function TodayWorkoutCard({
         <Text style={s.missed}>{t('home.missedYesterday', { day: workout.missedYesterday })}</Text>
       ) : null}
 
+      {choosing ? (
+        <View
+          style={s.choiceRow}
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('home.chooseWorkout', { count: workout.options.length })}
+        >
+          {workout.options.map((option) => {
+            const selected = option.planDayId === picked.planDayId;
+            return (
+              <Pressable
+                key={option.planDayId}
+                onPress={() => setPickedId(option.planDayId)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                accessibilityLabel={option.dayName}
+                style={({ pressed }) => [
+                  s.choice,
+                  selected && s.choiceSelected,
+                  pressed && s.pressedSoft,
+                ]}
+              >
+                <Text
+                  style={[s.choiceText, selected && s.choiceTextSelected]}
+                  numberOfLines={1}
+                >
+                  {option.dayName}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
       <View style={s.pillRow}>
         {shown.map((name) => (
           <View key={name} style={s.pill}>
@@ -190,9 +246,9 @@ export function TodayWorkoutCard({
       </View>
 
       <Pressable
-        onPress={onStart}
+        onPress={() => onStart(picked.planDayId)}
         accessibilityRole="button"
-        accessibilityLabel={t('home.startWorkout')}
+        accessibilityLabel={choosing ? `${t('home.startWorkout')}: ${picked.dayName}` : t('home.startWorkout')}
         style={({ pressed }) => [s.cta, pressed && s.ctaPressed]}
       >
         <Glyph icon={Play} style={s.ctaGlyph} weight="fill" />
@@ -633,6 +689,11 @@ const createStyles = (colors: ColorPalette) =>
     workoutMeta: TextStyle;
     accentBar: ViewStyle;
     missed: TextStyle;
+    choiceRow: ViewStyle;
+    choice: ViewStyle;
+    choiceSelected: ViewStyle;
+    choiceText: TextStyle;
+    choiceTextSelected: TextStyle;
     pillRow: ViewStyle;
     pill: ViewStyle;
     pillText: TextStyle;
@@ -759,6 +820,25 @@ const createStyles = (colors: ColorPalette) =>
     accentBar: { width: 6, borderRadius: 3 },
 
     missed: { color: colors.textMuted, fontSize: 12, textAlign: 'auto' },
+    // Which of today's workouts to start. Taller than the exercise pills below, and filled when
+    // chosen, because these are pressed and those are only read: 44 is the smallest target that
+    // is reliably hit with a thumb.
+    choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    choice: {
+      minHeight: 44,
+      flexGrow: 1,
+      flexBasis: 0,
+      minWidth: 120,
+      paddingHorizontal: 14,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    choiceSelected: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    choiceText: { color: colors.textSecondary, fontSize: 14, fontWeight: '500' },
+    choiceTextSelected: { color: colors.accent, fontWeight: '700' },
     pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     pill: {
       paddingVertical: 6,

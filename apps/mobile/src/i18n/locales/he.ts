@@ -533,6 +533,7 @@ export const he = {
   },
   home: {
     workoutSlot: 'אימון {{slot}} מתוך {{slots}} היום',
+    chooseWorkout: '{{count}} אימונים היום. בחר איזה להתחיל',
     missedYesterday: 'אתמול ({{day}}) לא בוצע',
     greetingMorning: 'בוקר טוב',
     greetingAfternoon: 'צהריים טובים',
