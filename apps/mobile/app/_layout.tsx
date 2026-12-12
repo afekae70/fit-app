@@ -10,8 +10,14 @@
  * since they are otherwise the emptiest screens in the app.
  */
 
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider as NavigationThemeProvider,
+  type Theme,
+} from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -71,6 +77,20 @@ function RootLayoutInner() {
    */
   const direction = isRtlLanguage(i18n.language as Language) ? 'rtl' : 'ltr';
 
+  /*
+   * React Navigation's own theme, with a see-through background.
+   *
+   * On the web every pushed screen (profile, settings, nutrition, metrics, the coach) is wrapped
+   * in a container that paints the navigation theme's `background`, and the default theme's is
+   * light grey (#F2F2F2). `contentStyle` below only reaches a view inside that container, so the
+   * dark cards sat on a grey page. On Android `contentStyle` overrides the same colour, which is
+   * why the phone never showed it. Transparent lets AnimatedGradientBackground through, on both.
+   */
+  const navigationTheme = useMemo<Theme>(() => {
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background: 'transparent' } };
+  }, [scheme]);
+
   return (
     <View style={{ flex: 1, direction }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -88,24 +108,27 @@ function RootLayoutInner() {
               CurrentUserProvider, and this needs the user (a reset link crashed the screen). */}
           {pathname.startsWith('/auth/') ? null : <NotificationRouter />}
           <View style={{ flex: 1 }}>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                // Transparent, not a solid fill — AnimatedGradientBackground sits behind the
-                // whole stack, and every screen's own content already paints its own surfaces.
-                contentStyle: { backgroundColor: 'transparent' },
-                // A deliberate fade+rise on every push/pop, the same direction on both platforms —
-                // the native iOS slide and Android fade read as two different apps side by side.
-                animation: 'fade_from_bottom',
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-              {/* Presented as a sheet so the workout stays visible behind it — picking an
-                  exercise is a detour within the session, not a departure from it. */}
-              <Stack.Screen name="exercise-picker" options={{ presentation: 'modal' }} />
-              {/* The how-to sheet, opened mid-workout: the same reasoning as the picker. */}
-              <Stack.Screen name="exercise-guide/[key]" options={{ presentation: 'modal' }} />
-            </Stack>
+            <NavigationThemeProvider value={navigationTheme}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  // Transparent, not a solid fill — AnimatedGradientBackground sits behind the
+                  // whole stack, and every screen's own content already paints its own surfaces.
+                  contentStyle: { backgroundColor: 'transparent' },
+                  // A deliberate fade+rise on every push/pop, the same direction on both
+                  // platforms — the native iOS slide and Android fade read as two different
+                  // apps side by side.
+                  animation: 'fade_from_bottom',
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+                {/* Presented as a sheet so the workout stays visible behind it — picking an
+                    exercise is a detour within the session, not a departure from it. */}
+                <Stack.Screen name="exercise-picker" options={{ presentation: 'modal' }} />
+                {/* The how-to sheet, opened mid-workout: the same reasoning as the picker. */}
+                <Stack.Screen name="exercise-guide/[key]" options={{ presentation: 'modal' }} />
+              </Stack>
+            </NavigationThemeProvider>
           </View>
         </ErrorBoundary>
       </AppGate>
